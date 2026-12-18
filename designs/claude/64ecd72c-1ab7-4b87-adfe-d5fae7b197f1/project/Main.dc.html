@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — home, shift and live ride</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; color: #0A1222; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="position: relative; flex-grow: 1; min-height: 0; background: #E8EDF3">
+    <svg width="100%" height="100%" viewBox="0 0 390 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{mapAria}}" style="display: block">
+      <rect x="0" y="0" width="390" height="560" fill="#E8EDF3"></rect>
+      <path d="M-10 420 L140 360 L250 470 L180 580 L-10 560 Z" fill="#DDE9DC"></path>
+      <path d="M250 -10 L400 -10 L400 90 L300 70 Z" fill="#D7E6F5"></path>
+      <g stroke="#FFFFFF" stroke-width="22" stroke-linecap="square">
+        <path d="M-10 150 H400"></path>
+        <path d="M-10 330 H400"></path>
+        <path d="M95 -10 V570"></path>
+        <path d="M285 -10 V570"></path>
+      </g>
+      <g stroke="#FFFFFF" stroke-width="10">
+        <path d="M-10 240 H400"></path>
+        <path d="M-10 450 H400"></path>
+        <path d="M190 -10 V570"></path>
+        <path d="M350 -10 V570"></path>
+      </g>
+      <g fill="#DFE5EC">
+        <rect x="110" y="165" width="65" height="60" rx="4"></rect>
+        <rect x="205" y="165" width="65" height="60" rx="4"></rect>
+        <rect x="110" y="255" width="65" height="60" rx="4"></rect>
+        <rect x="300" y="255" width="40" height="60" rx="4"></rect>
+        <rect x="300" y="345" width="40" height="90" rx="4"></rect>
+        <rect x="20" y="165" width="60" height="60" rx="4"></rect>
+      </g>
+      <g font-family="Public Sans, sans-serif" font-size="9" fill="#8A93A1">
+        <text x="22" y="145">OXFORD ST</text>
+        <text x="200" y="325">BOUNDARY RD</text>
+        <text x="100" y="500">LA PARK</text>
+      </g>
+
+      <sc-if value="{{showRoute}}" hint-placeholder-val="{{false}}">
+        <g>
+          <path d="M95 450 L95 330 L190 330 L190 150 L285 150" fill="none" stroke="#0A2E8F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.18"></path>
+          <path d="M95 450 L95 330 L190 330" fill="none" stroke="#0087F8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M190 330 L190 150 L285 150" fill="none" stroke="#0087F8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 12" opacity="0.6"></path>
+          <circle cx="285" cy="150" r="15" fill="#FFFFFF" stroke="#DE55FA" stroke-width="4"></circle>
+          <path d="M278 151 l7-6 7 6 v8 h-14 z" fill="none" stroke="#DE55FA" stroke-width="2.2" stroke-linejoin="round"></path>
+        </g>
+      </sc-if>
+
+      <sc-if value="{{showRadar}}" hint-placeholder-val="{{true}}">
+        <g>
+          <circle cx="190" cy="330" r="96" fill="#0087F8" opacity="0.06"></circle>
+          <circle cx="190" cy="330" r="64" fill="#0087F8" opacity="0.08"></circle>
+          <circle cx="190" cy="330" r="96" fill="none" stroke="#0087F8" stroke-width="1.5" opacity="0.3"></circle>
+        </g>
+      </sc-if>
+
+      <g>
+        <circle cx="95" cy="240" r="13" fill="#FFFFFF" stroke="#00AFF0" stroke-width="3"></circle>
+        <path d="M90 240 h10 M95 235 v10" stroke="#00AFF0" stroke-width="2.4" stroke-linecap="round"></path>
+        <circle cx="350" cy="450" r="13" fill="#FFFFFF" stroke="#00AFF0" stroke-width="3"></circle>
+        <path d="M345 450 h10 M350 445 v10" stroke="#00AFF0" stroke-width="2.4" stroke-linecap="round"></path>
+      </g>
+
+      <g>
+        <circle cx="190" cy="330" r="21" fill="#0087F8" opacity="0.18"></circle>
+        <circle cx="190" cy="330" r="11" fill="#0087F8" stroke="#FFFFFF" stroke-width="3.5"></circle>
+      </g>
+    </svg>
+
+    <sc-if value="{{showTopBar}}" hint-placeholder-val="{{true}}">
+      <div style="position: absolute; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; gap: 10px">
+        <svg width="42" height="42" viewBox="0 0 130 130" role="img" aria-label="AYP RIDE" style="flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(10,18,34,0.22))">
+          <circle cx="65" cy="65" r="60" fill="#FFFFFF"></circle>
+          <circle cx="65" cy="65" r="45" fill="none" stroke="#0087F8" stroke-width="13" stroke-dasharray="9 7" stroke-linecap="butt"></circle>
+          <circle cx="65" cy="65" r="34" fill="#0A1222"></circle>
+          <g transform="translate(65 65) rotate(-34) scale(1.1)">
+            <path d="M-13 0 L-13 -17 A 13 13 0 0 1 13 -17 L 13 0 Z" fill="#DE55FA" stroke="#FFFFFF" stroke-width="2.6"></path>
+            <path d="M-13 0 L-13 17 A 13 13 0 0 0 13 17 L 13 0 Z" fill="#00AFF0" stroke="#FFFFFF" stroke-width="2.6"></path>
+          </g>
+        </svg>
+        <div style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 12px rgba(10,18,34,0.1)">
+          <span style="width: 8px; height: 8px; border-radius: 5px; background: {{statusDot}}; flex-shrink: 0"></span>
+          <span style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden">{{statusChip}}</span>
+        </div>
+        <a href="Help.dc.html" aria-label="Help and support" style="width: 42px; height: 42px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 12px rgba(10,18,34,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0A1222" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6"></path><path d="M12 17h.01"></path></svg>
+        </a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRide}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; top: 16px; left: 16px; right: 16px; padding: 13px 15px; border-radius: 18px; background: #0A1222; box-shadow: 0 6px 20px rgba(10,18,34,0.3); display: flex; align-items: center; gap: 13px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8FE0FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 20V9l-4 4"></path><path d="M9 9h6a4 4 0 0 1 4 4v3"></path></svg>
+        <div style="flex-grow: 1; min-width: 0">
+          <div style="font-family: Montserrat, sans-serif; font-size: 17px; font-weight: 800; color: #FFFFFF">400 m</div>
+          <div style="font-size: 12px; color: #B8C6DC; margin-top: 1px">Turn left onto Boundary Rd</div>
+        </div>
+        <span style="padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.12); font-size: 11px; font-weight: 700; color: #8FE0FF; flex-shrink: 0">2.6 km</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRequest}}" hint-placeholder-val="{{false}}">
+      <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(10,18,34,0.42)"></div>
+    </sc-if>
+
+    <sc-if value="{{showRecenter}}" hint-placeholder-val="{{true}}">
+      <button type="button" aria-label="Recenter the map" style="position: absolute; bottom: 16px; right: 16px; width: 42px; height: 42px; border-radius: 14px; background: #FFFFFF; border: none; box-shadow: 0 3px 12px rgba(10,18,34,0.14); display: flex; align-items: center; justify-content: center">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0087F8" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>
+      </button>
+    </sc-if>
+  </div>
+
+  <div style="flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 28px rgba(10,18,34,0.14); padding: 10px 18px 16px; position: relative; z-index: 2">
+
+    <sc-if value="{{isOffline}}" hint-placeholder-val="{{true}}">
+      <div>
+        <div style="width: 40px; height: 4px; border-radius: 2px; background: #D9DEE6; margin: 0 auto 14px"></div>
+        <div style="display: flex; align-items: center; gap: 11px">
+          <div style="width: 42px; height: 42px; border-radius: 14px; background: #F0F2F6; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C6676" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3v4"></path><path d="M6.5 6.5l2.8 2.8"></path><path d="M17.5 6.5l-2.8 2.8"></path><circle cx="12" cy="15" r="5"></circle></svg>
+          </div>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-family: Montserrat, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.3px">You're offline</div>
+            <div style="font-size: 12px; color: #5C6676; margin-top: 3px">Kwame · RID-2026-00042 · Osu</div>
+          </div>
+        </div>
+
+        <button type="button" onClick="{{goOnline}}" style="box-sizing: border-box; width: 100%; height: 64px; margin-top: 14px; border-radius: 20px; border: none; background: linear-gradient(135deg, #0087F8 0%, #1C3FFD 100%); padding: 5px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 20px rgba(0,135,248,0.3)">
+          <span style="width: 54px; height: 54px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0087F8" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h11"></path><path d="M12 6l6 6-6 6"></path></svg>
+          </span>
+          <span style="flex-grow: 1; text-align: left; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">Swipe to go online</span>
+          <span style="display: flex; gap: 3px; padding-right: 14px">
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+          </span>
+        </button>
+
+        <div style="height: 1px; background: #EDF0F4; margin: 15px 0 13px"></div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px">
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+            <a href="{{q.href}}" style="box-sizing: border-box; min-height: 72px; padding: 11px 6px; border-radius: 16px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #0A1222; font-size: 10px; font-weight: 600; text-align: center">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{q.tint}}" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="{{q.icon}}"></path></svg>
+              {{q.label}}
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isOnline}}" hint-placeholder-val="{{false}}">
+      <div>
+        <button type="button" onClick="{{goOffline}}" style="box-sizing: border-box; width: 100%; min-height: 34px; border: none; background: #F0F2F6; border-radius: 14px; display: flex; align-items: center; gap: 9px; padding: 7px 9px; margin-bottom: 13px">
+          <span style="width: 22px; height: 22px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5C6676" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V7"></path><path d="M6 13l6-6 6 6"></path></svg>
+          </span>
+          <span style="flex-grow: 1; text-align: left; font-size: 11px; font-weight: 600; color: #5C6676">Swipe up here to go offline</span>
+          <span style="width: 34px; height: 4px; border-radius: 2px; background: #D9DEE6; margin-right: 6px"></span>
+        </button>
+
+        <div style="display: flex; align-items: center; gap: 11px">
+          <div style="width: 42px; height: 42px; border-radius: 14px; background: #E6F7EE; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E8A47" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l2-5 3 10 2-5h7"></path></svg>
+          </div>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.3px">Online · listening</div>
+            <div style="font-size: 12px; color: #5C6676; margin-top: 3px">On shift 2h 14m · 3 pharmacies near you</div>
+          </div>
+          <span style="padding: 7px 10px; border-radius: 11px; background: #E6F7EE; font-size: 11px; font-weight: 700; color: #0E8A47; flex-shrink: 0">LIVE</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 13px">
+          <div style="box-sizing: border-box; padding: 10px; border-radius: 15px; background: #F4F6FA; text-align: center">
+            <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800">7</div>
+            <div style="font-size: 9px; color: #5C6676; letter-spacing: 0.3px; margin-top: 2px">TRIPS</div>
+          </div>
+          <div style="box-sizing: border-box; padding: 10px; border-radius: 15px; background: #F4F6FA; text-align: center">
+            <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800; color: #0067C4">84.50</div>
+            <div style="font-size: 9px; color: #5C6676; letter-spacing: 0.3px; margin-top: 2px">NET GH₵</div>
+          </div>
+          <div style="box-sizing: border-box; padding: 10px; border-radius: 15px; background: #F4F6FA; text-align: center">
+            <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800">96%</div>
+            <div style="font-size: 9px; color: #5C6676; letter-spacing: 0.3px; margin-top: 2px">ON TIME</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 11px">
+          <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+            <a href="{{q.href}}" style="box-sizing: border-box; min-height: 66px; padding: 10px 6px; border-radius: 16px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #0A1222; font-size: 10px; font-weight: 600; text-align: center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{q.tint}}" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="{{q.icon}}"></path></svg>
+              {{q.label}}
+            </a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRequest}}" hint-placeholder-val="{{false}}">
+      <div>
+        <div style="display: flex; align-items: center; gap: 13px">
+          <svg width="58" height="58" viewBox="0 0 58 58" role="img" aria-label="{{countdown}} seconds left to accept" style="flex-shrink: 0">
+            <circle cx="29" cy="29" r="25" fill="none" stroke="#EDF0F4" stroke-width="6"></circle>
+            <circle cx="29" cy="29" r="25" fill="none" stroke="#DE55FA" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{dashOn}} 157" transform="rotate(-90 29 29)"></circle>
+            <text x="29" y="34" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="18" font-weight="800" fill="#0A1222">{{countdown}}</text>
+          </svg>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #9A1FB8">NEW REQUEST · PLATFORM POOL</div>
+            <div style="display: flex; align-items: baseline; gap: 5px; margin-top: 4px">
+              <span style="font-family: Montserrat, sans-serif; font-size: 14px; font-weight: 700; color: #5C6676">GH₵</span>
+              <span style="font-family: Montserrat, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1">14.50</span>
+              <span style="font-size: 11px; color: #5C6676">net</span>
+            </div>
+          </div>
+          <span style="padding: 5px 9px; border-radius: 9px; background: #FFF4E0; font-size: 10px; font-weight: 800; color: #8A5A00; flex-shrink: 0">EXPRESS</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; padding: 13px; border-radius: 17px; background: #F4F6FA">
+          <div style="display: flex; flex-direction: column; align-items: center; padding-top: 3px">
+            <span style="width: 10px; height: 10px; border-radius: 6px; border: 2.5px solid #00AFF0"></span>
+            <span style="width: 2px; flex-grow: 1; min-height: 26px; background: #D9DEE6; margin: 3px 0"></span>
+            <span style="width: 10px; height: 10px; border-radius: 6px; border: 2.5px solid #DE55FA"></span>
+          </div>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-size: 13px; font-weight: 700">Ridge Pharmacy, Osu</div>
+            <div style="font-size: 11px; color: #5C6676; margin-top: 2px">1.1 km away · ready now</div>
+            <div style="height: 11px"></div>
+            <div style="font-size: 13px; font-weight: 700">14 Boundary Rd, East Legon</div>
+            <div style="font-size: 11px; color: #5C6676; margin-top: 2px">4.2 km · ~12 min · hand to customer</div>
+          </div>
+        </div>
+
+        <button type="button" onClick="{{accept}}" style="box-sizing: border-box; width: 100%; height: 64px; margin-top: 13px; border-radius: 20px; border: none; background: linear-gradient(135deg, #0E8A47 0%, #0087F8 100%); padding: 5px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 20px rgba(14,138,71,0.26)">
+          <span style="width: 54px; height: 54px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E8A47" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+          </span>
+          <span style="flex-grow: 1; text-align: left; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">Swipe to accept</span>
+          <span style="display: flex; gap: 3px; padding-right: 14px">
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+          </span>
+        </button>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px">
+          <button type="button" onClick="{{decline}}" style="flex-grow: 1; min-height: 46px; border-radius: 15px; background: #FFFFFF; border: 1.5px solid #E4E8EF; color: #5C6676; font-size: 13px; font-weight: 700">Decline</button>
+          <a href="OrderRequest.dc.html" style="box-sizing: border-box; width: 128px; min-height: 46px; border-radius: 15px; background: #F0F2F6; color: #0A1222; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">See details</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isRide}}" hint-placeholder-val="{{false}}">
+      <div>
+        <div style="width: 40px; height: 4px; border-radius: 2px; background: #D9DEE6; margin: 0 auto 13px"></div>
+
+        <div style="display: flex; align-items: center; gap: 6px">
+          <sc-for list="{{steps}}" as="step" hint-placeholder-count="4">
+            <div style="flex-grow: 1">
+              <div style="height: 4px; border-radius: 2px; background: {{step.fill}}"></div>
+              <div style="font-size: 8px; letter-spacing: 0.3px; color: {{step.color}}; margin-top: 5px; font-weight: 700">{{step.label}}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-top: 12px">
+          <div>
+            <div style="font-size: 10px; color: #8A93A1; letter-spacing: 0.4px">ARRIVING</div>
+            <div style="font-family: Montserrat, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.6px; margin-top: 1px">{{etaClock}}</div>
+          </div>
+          <span style="padding: 6px 10px; border-radius: 10px; background: #FFF4E0; font-size: 11px; font-weight: 700; color: #8A5A00">13 min late · traffic</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 11px; margin-top: 13px; padding: 12px; border-radius: 17px; background: #F4F6FA">
+          <div style="width: 40px; height: 40px; border-radius: 20px; background: #E8F4FE; border: 1px solid #BEE0FB; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-size: 13px; font-weight: 800; color: #0067C4; flex-shrink: 0">AO</div>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-size: 14px; font-weight: 700">Ama Owusu</div>
+            <div style="font-size: 11px; color: #5C6676; margin-top: 2px">14 Boundary Rd · blue gate, bell broken</div>
+          </div>
+          <button type="button" aria-label="Call Ama" style="width: 40px; height: 40px; border-radius: 13px; background: #E6F7EE; border: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E8A47" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1 16 16 0 0 1-15-15 1 1 0 0 1 1-1"></path></svg>
+          </button>
+          <a href="Chat.dc.html" aria-label="Message Ama" style="position: relative; width: 40px; height: 40px; border-radius: 13px; background: #FBEBFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A1FB8" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>
+            <span style="position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; border-radius: 8px; background: #DE55FA; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+          </a>
+        </div>
+
+        <sc-if value="{{canAdvance}}" hint-placeholder-val="{{true}}">
+          <button type="button" onClick="{{advance}}" style="box-sizing: border-box; width: 100%; min-height: 56px; margin-top: 12px; border-radius: 18px; border: none; background: linear-gradient(135deg, #0087F8 0%, #1C3FFD 100%); color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+            {{advanceLabel}}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h13"></path><path d="M12 5l7 7-7 7"></path></svg>
+          </button>
+        </sc-if>
+
+        <sc-if value="{{atDoor}}" hint-placeholder-val="{{false}}">
+          <a href="Handover.dc.html" style="box-sizing: border-box; width: 100%; min-height: 56px; margin-top: 12px; border-radius: 18px; background: linear-gradient(135deg, #0E8A47 0%, #0087F8 100%); color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            Enter handover code
+          </a>
+        </sc-if>
+
+        <div style="display: flex; gap: 9px; margin-top: 9px">
+          <a href="ReportProblem.dc.html" style="box-sizing: border-box; flex-grow: 1; min-height: 44px; border-radius: 14px; background: #FFECEE; color: #B01226; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B01226" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg>
+            Report a problem
+          </a>
+          <button type="button" onClick="{{endRide}}" style="width: 118px; min-height: 44px; border-radius: 14px; background: #F0F2F6; border: none; color: #5C6676; font-size: 12px; font-weight: 700">End demo ride</button>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <sc-if value="{{showNav}}" hint-placeholder-val="{{true}}">
+    <nav style="flex-shrink: 0; box-sizing: border-box; height: 66px; border-top: 1px solid #E8EAEE; background: #FFFFFF; display: flex; align-items: center; padding: 0 6px; position: relative; z-index: 3">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+        <a href="{{t.href}}" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: {{t.color}}; font-size: 9px; font-weight: 700; padding: 9px 0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+          {{t.label}}
+        </a>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startState":{"editor":"enum","default":"offline","options":["offline","online","request","ride"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: null, countdown: 18, phase: 2 };
+  }
+  componentDidMount() {
+    this.tick = setInterval(() => {
+      if (this.mode() !== 'request') return;
+      this.setState((s) => {
+        if (s.countdown <= 1) return { mode: 'online', countdown: 18 };
+        return { countdown: s.countdown - 1 };
+      });
+    }, 1000);
+  }
+  componentWillUnmount() {
+    if (this.tick) clearInterval(this.tick);
+    if (this.offer) clearTimeout(this.offer);
+  }
+  mode() {
+    return this.state.mode === null ? (this.props.startState ?? 'offline') : this.state.mode;
+  }
+  renderVals() {
+    const mode = this.mode();
+    const quick = [
+      { label: 'Jobs', href: 'JobOffer.dc.html', tint: '#0087F8', icon: 'M3 7h18l-2 12H5z M8 7V5a4 4 0 0 1 8 0v2' },
+      { label: 'Earnings', href: 'Earnings.dc.html', tint: '#0E8A47', icon: 'M4 19V9 M10 19V5 M16 19v-7 M21 19H3' },
+      { label: 'Help', href: 'Help.dc.html', tint: '#9A1FB8', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6 M12 17h.01' },
+      { label: 'Payout', href: 'PayoutAccount.dc.html', tint: '#046E96', icon: 'M3 7h18v11H3z M3 11h18 M7 15h3' }
+    ];
+    const tabs = [
+      { label: 'Home', href: 'Main.dc.html', on: true, icon: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z' },
+      { label: 'Jobs', href: 'OrderRequest.dc.html', on: false, icon: 'M3 7h18l-2 12H5z M8 7V5a4 4 0 0 1 8 0v2' },
+      { label: 'Earnings', href: 'Earnings.dc.html', on: false, icon: 'M4 19V9 M10 19V5 M16 19v-7 M21 19H3' },
+      { label: 'Help', href: 'Help.dc.html', on: false, icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6 M12 17h.01' },
+      { label: 'Me', href: 'Profile.dc.html', on: false, icon: 'M12 5a3.6 3.6 0 1 0 0 7.2A3.6 3.6 0 0 0 12 5 M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5' }
+    ].map((t) => ({ label: t.label, href: t.href, icon: t.icon, color: t.on ? '#0087F8' : '#8A93A1' }));
+    const phase = this.state.phase;
+    const names = ['ACCEPTED', 'PICKED UP', 'EN ROUTE', 'AT DOOR'];
+    const steps = names.map((label, i) => ({
+      label: label,
+      fill: i < phase ? '#0087F8' : (i === phase ? '#FFB020' : '#E4E8EF'),
+      color: i <= phase ? '#343D4C' : '#A8B0BC'
+    }));
+    const advanceLabels = ['Mark picked up', 'Start the ride', 'I have arrived', ''];
+    return {
+      quick: quick,
+      tabs: tabs,
+      steps: steps,
+      isOffline: mode === 'offline',
+      isOnline: mode === 'online',
+      isRequest: mode === 'request',
+      isRide: mode === 'ride',
+      showNav: mode === 'offline' || mode === 'online',
+      showTopBar: mode !== 'ride',
+      showRecenter: mode === 'online' || mode === 'ride',
+      showRoute: mode === 'ride',
+      showRadar: mode === 'online' || mode === 'request',
+      mapAria: mode === 'ride'
+        ? 'Map with the route from Ridge Pharmacy to East Legon and your position'
+        : 'Map of Osu with your position and nearby pharmacies',
+      statusChip: mode === 'offline' ? 'Offline · Osu, Accra' : (mode === 'request' ? 'Request incoming' : 'Online · Osu, Accra'),
+      statusDot: mode === 'offline' ? '#A8B0BC' : '#0E8A47',
+      countdown: this.state.countdown,
+      dashOn: Math.round((this.state.countdown / 18) * 157),
+      etaClock: '4:41 PM',
+      canAdvance: phase < 3,
+      atDoor: phase >= 3,
+      advanceLabel: advanceLabels[phase] || '',
+      goOnline: () => {
+        this.setState({ mode: 'online' });
+        if (this.offer) clearTimeout(this.offer);
+        this.offer = setTimeout(() => {
+          if (this.mode() === 'online') this.setState({ mode: 'request', countdown: 18 });
+        }, 2600);
+      },
+      goOffline: () => {
+        if (this.offer) clearTimeout(this.offer);
+        this.setState({ mode: 'offline' });
+      },
+      accept: () => this.setState({ mode: 'ride', phase: 2 }),
+      decline: () => this.setState({ mode: 'online', countdown: 18 }),
+      advance: () => this.setState({ phase: Math.min(3, phase + 1) }),
+      endRide: () => this.setState({ mode: 'online', phase: 2 })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP Rider — earnings analytics · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0F1A; color: #EAF0F8; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex-grow: 1; box-sizing: border-box; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 11px">
+
+    <div style="display: flex; align-items: center; gap: 11px">
+      <div style="flex-grow: 1; min-width: 0">
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px; font-weight: 600">Earnings</h1>
+        <div style="font-size: 11px; color: #8D9BB5; margin-top: 2px">Ledger · every row is server-computed</div>
+      </div>
+      <button type="button" aria-label="Download statement" style="width: 38px; height: 38px; border-radius: 12px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EAF0F8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M8 11l4 4 4-4"></path><path d="M5 19h14"></path></svg>
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: #121B2B; border: 1px solid #22304A">
+      <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+        <button type="button" onClick="{{tab.pick}}" style="flex-grow: 1; min-height: 36px; border-radius: 10px; background: {{tab.bg}}; border: none; color: {{tab.color}}; font-size: 12px; font-weight: 600">{{tab.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 15px; border-radius: 19px; background: #13263C; border: 1px solid #2A3C66; display: flex; align-items: center; gap: 12px">
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 11px; color: #5BC8FF; letter-spacing: 0.4px">UNSETTLED BALANCE</div>
+        <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 4px">
+          <span style="font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 600; color: #5BC8FF">GH₵</span>
+          <span style="font-family: Montserrat, sans-serif; font-size: 31px; font-weight: 700; letter-spacing: -0.8px; line-height: 1">268.40</span>
+        </div>
+        <div style="font-size: 11px; color: #5BC8FF; margin-top: 5px">19 earnings · MTN MoMo ···4402</div>
+      </div>
+      <a href="PayoutDark.dc.html" style="box-sizing: border-box; min-height: 46px; padding: 0 15px; border-radius: 14px; background: #0087F8; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px">
+        Cash out
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h13"></path><path d="M12 5l7 7-7 7"></path></svg>
+      </a>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 14px 15px; border-radius: 19px; background: #121B2B; border: 1px solid #22304A">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between">
+        <div>
+          <div style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px">{{periodLabel}} · NET</div>
+          <div style="font-family: Montserrat, sans-serif; font-size: 23px; font-weight: 600; margin-top: 2px">GH₵ {{periodTotal}}</div>
+        </div>
+        <div style="text-align: right">
+          <div style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9px; background: #13263C; border: 1px solid #2A3C66; font-size: 11px; font-weight: 600; color: #0087F8">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0087F8" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 17 L10 10 L14 13 L20 6"></path><path d="M15 6h5v5"></path></svg>
+            {{periodDelta}}
+          </div>
+          <div style="font-size: 10px; color: #8D9BB5; margin-top: 5px">{{periodMeta}}</div>
+        </div>
+      </div>
+      <svg width="100%" height="86" viewBox="0 0 324 104" preserveAspectRatio="none" role="img" aria-label="{{chartAria}}" style="margin-top: 10px; display: block">
+        <g stroke="#E2E6EC" stroke-width="1">
+          <path d="M0 20 H324"></path>
+          <path d="M0 48 H324"></path>
+          <path d="M0 76 H324"></path>
+        </g>
+        <path d="{{areaPath}}" fill="#0087F8" opacity="0.12"></path>
+        <path d="{{linePath}}" fill="none" stroke="#0087F8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="{{dotX}}" cy="{{dotY}}" r="4.5" fill="#1A2437" stroke="#0087F8" stroke-width="2.6"></circle>
+      </svg>
+      <div style="display: flex; justify-content: space-between; margin-top: 7px">
+        <sc-for list="{{xLabels}}" as="x" hint-placeholder-count="7">
+          <span style="font-size: 9px; color: #6F7F99; letter-spacing: 0.3px">{{x.label}}</span>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 14px 15px; border-radius: 19px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; gap: 15px">
+      <svg width="78" height="78" viewBox="0 0 86 86" role="img" aria-label="Delivery fees 78 percent, tips 12 percent, bonuses 10 percent" style="flex-shrink: 0">
+        <circle cx="43" cy="43" r="31" fill="none" stroke="#ECEFF3" stroke-width="12"></circle>
+        <circle cx="43" cy="43" r="31" fill="none" stroke="#0087F8" stroke-width="12" stroke-dasharray="152 43" stroke-linecap="round" transform="rotate(-90 43 43)"></circle>
+        <circle cx="43" cy="43" r="31" fill="none" stroke="#EFA2FF" stroke-width="12" stroke-dasharray="23 172" stroke-linecap="round" transform="rotate(192 43 43)"></circle>
+        <circle cx="43" cy="43" r="31" fill="none" stroke="#FFB84D" stroke-width="12" stroke-dasharray="19 176" stroke-linecap="round" transform="rotate(240 43 43)"></circle>
+        <text x="43" y="40" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="15" font-weight="600" fill="#EAF0F8">19</text>
+        <text x="43" y="54" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="8" fill="#8D9BB5">ROWS</text>
+      </svg>
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px; margin-bottom: 9px">WHERE IT CAME FROM</div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px">
+          <span style="width: 9px; height: 9px; border-radius: 3px; background: #0087F8"></span>
+          <span style="flex-grow: 1; color: #2A3240">Delivery fees</span>
+          <span style="font-weight: 600">209.30</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 7px">
+          <span style="width: 9px; height: 9px; border-radius: 3px; background: #EFA2FF"></span>
+          <span style="flex-grow: 1; color: #2A3240">Tips · no fee</span>
+          <span style="font-weight: 600">32.00</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 7px">
+          <span style="width: 9px; height: 9px; border-radius: 3px; background: #FFB84D"></span>
+          <span style="flex-grow: 1; color: #2A3240">Express bonuses</span>
+          <span style="font-weight: 600">27.10</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px">
+      <span style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px">LATEST ROWS</span>
+      <span style="font-size: 11px; color: #0087F8; font-weight: 600">See all 19</span>
+    </div>
+
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="2">
+      <div style="box-sizing: border-box; padding: 11px 13px; border-radius: 15px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; gap: 11px">
+        <span style="width: 34px; height: 34px; border-radius: 11px; background: {{row.iconBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: Montserrat, sans-serif; font-size: 13px; font-weight: 700; color: {{row.iconColor}}">{{row.badge}}</span>
+        <span style="flex-grow: 1; min-width: 0">
+          <span style="display: block; font-size: 13px; font-weight: 600">{{row.title}}</span>
+          <span style="display: block; font-size: 10px; color: #8D9BB5; margin-top: 2px">{{row.meta}}</span>
+        </span>
+        <span style="text-align: right">
+          <span style="display: block; font-family: Montserrat, sans-serif; font-size: 14px; font-weight: 600; color: #0087F8">+{{row.net}}</span>
+          <span style="display: block; font-size: 10px; color: #6F7F99; margin-top: 2px">{{row.fee}}</span>
+        </span>
+      </div>
+    </sc-for>
+
+  </div>
+
+  <nav style="box-sizing: border-box; height: 70px; border-top: 1px solid #E2E6EC; background: #121B2B; display: flex; align-items: center; padding: 0 10px">
+    <a href="MainDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg>
+      Home
+    </a>
+    <a href="JobOfferDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18l-2 12H5z"></path><path d="M8 7V5a4 4 0 0 1 8 0v2"></path></svg>
+      Jobs
+    </a>
+    <a href="EarningsDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #0087F8; font-size: 10px; font-weight: 600; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5BC8FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M21 19H3"></path></svg>
+      Earnings
+    </a>
+    <a href="PerformanceDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.6-4.2 3.9 1.1 5.7L12 15.9 7.1 18.5l1.1-5.7L4 8.9l5.6-.6z"></path></svg>
+      Score
+    </a>
+  </nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0087F8","options":["#0087F8","#00AFF0","#FFB84D","#EFA2FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { period: 1 };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#0087F8';
+    const sets = [
+      { label: 'TODAY', total: '84.50', delta: '+9%', meta: '7 deliveries', values: [0, 12, 26, 38, 51, 67, 84.5], labels: ['7A', '9A', '11A', '1P', '3P', '5P', 'NOW'] },
+      { label: 'THIS WEEK', total: '412.00', delta: '+18%', meta: '31 deliveries', values: [52, 68, 44, 79, 93, 61, 15], labels: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] },
+      { label: 'THIS MONTH', total: '1,648.00', delta: '+24%', meta: '126 deliveries', values: [318, 362, 401, 412, 455, 398, 441], labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'NOW'] },
+      { label: 'LIFETIME', total: '9,284.50', delta: '+31%', meta: '702 deliveries', values: [640, 880, 1120, 1390, 1460, 1680, 2114], labels: ['JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] }
+    ];
+    const tabLabels = ['Today', 'Week', 'Month', 'All'];
+    const tabs = tabLabels.map((label, i) => {
+      const on = this.state.period === i;
+      return {
+        label: label,
+        bg: on ? '#223047' : 'transparent',
+        color: on ? '#EAF0F8' : '#8D9BB5',
+        pick: () => this.setState({ period: i })
+      };
+    });
+    const set = sets[this.state.period];
+    const max = Math.max.apply(null, set.values) || 1;
+    const pts = set.values.map((v, i) => {
+      const x = (324 / (set.values.length - 1)) * i;
+      const y = 96 - (v / max) * 84;
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+    });
+    const line = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x + ' ' + p.y).join(' ');
+    const last = pts[pts.length - 1];
+    return {
+      tabs: tabs,
+      periodLabel: set.label,
+      periodTotal: set.total,
+      periodDelta: set.delta,
+      periodMeta: set.meta,
+      chartAria: 'Net earnings for ' + set.label.toLowerCase() + ', trending up',
+      linePath: line,
+      areaPath: line + ' L324 104 L0 104 Z',
+      dotX: last.x - 2,
+      dotY: last.y,
+      xLabels: set.labels.map((label) => ({ label: label })),
+      accent: accent,
+      rows: [
+        { badge: 'D', iconBg: '#13263C', iconColor: accent, title: 'East Legon · 4.2 km', meta: 'REARN-2026-00481 · 4:43 PM · unsettled', net: '14.50', fee: 'gross 17.30 · fee 2.80' },
+        { badge: 'T', iconBg: '#2A1430', iconColor: '#EFA2FF', title: 'Tip from Ama Owusu', meta: 'REARN-2026-00482 · 4:45 PM · no platform fee', net: '5.00', fee: 'gross 5.00 · fee 0.00' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

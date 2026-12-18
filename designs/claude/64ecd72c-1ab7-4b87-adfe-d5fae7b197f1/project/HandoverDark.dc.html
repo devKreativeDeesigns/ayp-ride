@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP Rider — doorstep handover · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0F1A; color: #EAF0F8; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <sc-if value="{{isEntry}}" hint-placeholder-val="{{true}}">
+    <div style="box-sizing: border-box; height: 844px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+
+      <div style="display: flex; align-items: center; gap: 11px">
+        <a href="ActiveDeliveryDark.dc.html" aria-label="Back to the live delivery" style="width: 36px; height: 36px; border-radius: 12px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#EAF0F8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </a>
+        <div style="flex-grow: 1; min-width: 0">
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 17px; font-weight: 600">Doorstep handover</h1>
+          <div style="font-size: 11px; color: #8D9BB5; margin-top: 2px">DLV-2026-000123 · Ama Owusu</div>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 10px; background: #121B2B; border: 1px solid #22304A; font-size: 10px; font-weight: 600; color: #40464F">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#40464F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          11h left
+        </span>
+      </div>
+
+      <div style="text-align: center; padding: 2px 10px 0">
+        <div style="font-family: Montserrat, sans-serif; font-size: 19px; font-weight: 600">Ask Ama for her 6-digit code</div>
+        <div style="font-size: 12px; color: #8D9BB5; line-height: 1.45; margin-top: 5px">It is the same code the pharmacy SMS'd at dispense. Items only leave your hands once it is verified.</div>
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 2px">
+        <sc-for list="{{slots}}" as="slot" hint-placeholder-count="6">
+          <div style="width: 48px; height: 58px; border-radius: 14px; background: {{slot.bg}}; border: 1.5px solid {{slot.line}}; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-size: 24px; font-weight: 600; color: {{slot.color}}">{{slot.char}}</div>
+        </sc-for>
+      </div>
+
+      <div style="text-align: center; font-size: 11px; color: {{hintColor}}; min-height: 15px">{{hint}}</div>
+
+      <div style="display: flex; gap: 8px; padding: 4px; border-radius: 15px; background: #121B2B; border: 1px solid #22304A">
+        <sc-for list="{{modes}}" as="mode" hint-placeholder-count="2">
+          <button type="button" onClick="{{mode.pick}}" style="flex-grow: 1; min-height: 42px; border-radius: 11px; background: {{mode.bg}}; border: none; color: {{mode.color}}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">{{mode.label}}</button>
+        </sc-for>
+      </div>
+
+      <button type="button" onClick="{{takeShot}}" aria-pressed="{{shotOn}}" style="box-sizing: border-box; min-height: 62px; padding: 11px 14px; border-radius: 16px; background: {{photoBg}}; border: 1.5px {{photoBorder}} {{photoLine}}; display: flex; align-items: center; gap: 12px; text-align: left">
+        <span style="width: 40px; height: 40px; border-radius: 13px; background: #1A2437; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{photoIcon}}" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="12.5" r="3.4"></circle></svg>
+        </span>
+        <span style="flex-grow: 1; min-width: 0">
+          <span style="display: block; font-size: 13px; font-weight: 600; color: #EAF0F8">Proof-of-delivery photo</span>
+          <span style="display: block; font-size: 11px; color: #8D9BB5; margin-top: 2px">{{photoNote}}</span>
+        </span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6F7F99" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px">
+        <sc-for list="{{keys}}" as="key" hint-placeholder-count="12">
+          <button type="button" onClick="{{key.press}}" aria-label="{{key.aria}}" style="min-height: 52px; border-radius: 15px; background: {{key.bg}}; border: 1px solid #22304A; color: #EAF0F8; font-family: Montserrat, sans-serif; font-size: 21px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{key.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="flex-grow: 1"></div>
+
+      <button type="button" onClick="{{submit}}" style="min-height: 56px; border-radius: 17px; background: {{submitBg}}; border: 1px solid {{submitLine}}; color: {{submitColor}}; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{submitColor}}" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+        Verify &amp; complete delivery
+      </button>
+
+      <div style="text-align: center; font-size: 11px; color: #6F7F99">Code not working? <button type="button" style="background: none; border: none; color: #FFB84D; font-size: 11px; font-weight: 600; text-decoration: underline; padding: 2px">Report a failed attempt</button></div>
+
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
+    <div style="box-sizing: border-box; height: 844px; padding: 18px; display: flex; flex-direction: column">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 15px">
+        <div style="width: 96px; height: 96px; border-radius: 48px; background: #13263C; border: 1px solid #2A3C66; display: flex; align-items: center; justify-content: center">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0087F8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="font-family: Montserrat, sans-serif; font-size: 25px; font-weight: 600">Delivered</div>
+        <div style="font-size: 13px; color: #40464F; line-height: 1.5; max-width: 290px">Code verified at the door, 4:43 PM. Ama's order is marked DELIVERED and the pharmacy has been paid out for it.</div>
+
+        <div style="box-sizing: border-box; width: 100%; padding: 16px; border-radius: 18px; background: #121B2B; border: 1px solid #22304A; text-align: left; margin-top: 4px">
+          <div style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px">EARNING ADDED · REARN-2026-00481</div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 11px">
+            <span style="color: #40464F">Gross</span><span style="font-weight: 600">GH₵ 17.30</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 7px">
+            <span style="color: #FF9B9B">Platform fee 20%</span><span style="font-weight: 600; color: #FF9B9B">− GH₵ 2.80</span>
+          </div>
+          <div style="height: 1px; background: #22304A; margin: 11px 0"></div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 14px; font-weight: 600">Net to you</span>
+            <span style="font-family: Montserrat, sans-serif; font-size: 20px; font-weight: 700; color: #0087F8">GH₵ 14.50</span>
+          </div>
+        </div>
+
+        <div style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border-radius: 12px; background: #FBE9FE; border: 1px solid #50275C; font-size: 12px; font-weight: 600; color: #EFA2FF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EFA2FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.6-4.2 3.9 1.1 5.7L12 15.9 7.1 18.5l1.1-5.7L4 8.9l5.6-.6z"></path></svg>
+          6-delivery streak · next bonus at 10
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <a href="MainDark.dc.html" style="box-sizing: border-box; min-height: 54px; border-radius: 17px; background: #0087F8; color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Back on shift</a>
+        <a href="EarningsDark.dc.html" style="box-sizing: border-box; min-height: 50px; border-radius: 16px; background: #121B2B; border: 1px solid #22304A; color: #40464F; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">See today's earnings</a>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0087F8","options":["#0087F8","#00AFF0","#FFB84D","#EFA2FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { code: '4', mode: 0, done: false, error: false, shot: false };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#0087F8';
+    const code = this.state.code;
+    const full = code.length === 6;
+    const slots = [0, 1, 2, 3, 4, 5].map((i) => {
+      const filled = i < code.length;
+      const active = i === code.length;
+      return {
+        char: filled ? code.charAt(i) : '',
+        bg: filled ? '#223047' : '#121B2B',
+        line: this.state.error ? '#D7263D' : (active ? accent : (filled ? '#2A3850' : '#22304A')),
+        color: '#EAF0F8'
+      };
+    });
+    const modeLabels = ['Hand to customer', 'Leave at door'];
+    const modes = modeLabels.map((label, i) => {
+      const on = this.state.mode === i;
+      return {
+        label: label,
+        bg: on ? '#223047' : 'transparent',
+        color: on ? '#EAF0F8' : '#8D9BB5',
+        pick: () => this.setState({ mode: i })
+      };
+    });
+    const keyLabels = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '<'];
+    const keys = keyLabels.map((label) => ({
+      label: label === '<' ? '⌫' : label,
+      aria: label === 'C' ? 'Clear the code' : (label === '<' ? 'Delete the last digit' : 'Digit ' + label),
+      bg: label === 'C' || label === '<' ? '#223047' : '#121B2B',
+      press: () => {
+        if (label === 'C') return this.setState({ code: '', error: false });
+        if (label === '<') return this.setState({ code: code.slice(0, -1), error: false });
+        if (code.length >= 6) return;
+        this.setState({ code: code + label, error: false });
+      }
+    }));
+    return {
+      isEntry: !this.state.done,
+      isDone: this.state.done,
+      slots: slots,
+      keys: keys,
+      modes: modes,
+      hint: this.state.error ? 'That code is wrong. 9 attempts left this hour.' : (full ? 'Code complete — verify to release the order.' : 'Verified server-side · 10 attempts per hour'),
+      hintColor: this.state.error ? '#B01226' : '#6F7F99',
+      photoLine: this.state.shot ? '#2FD27E' : (this.state.mode === 1 ? '#5A4420' : '#22304A'),
+      photoBorder: this.state.shot ? 'solid' : 'dashed',
+      photoBg: this.state.shot ? '#102B22' : '#121B2B',
+      photoIcon: this.state.shot ? '#2FD27E' : (this.state.mode === 1 ? '#FFB84D' : '#8D9BB5'),
+      photoNote: this.state.shot
+        ? 'Photo taken 4:32 PM · the customer sees it on their receipt'
+        : (this.state.mode === 1 ? 'Required for a leave-at-door drop' : 'Optional · shown to the customer'),
+      shotOn: this.state.shot,
+      takeShot: () => this.setState({ shot: !this.state.shot }),
+      submitBg: full ? accent : '#121B2B',
+      submitLine: full ? accent : '#22304A',
+      submitColor: full ? '#FFFFFF' : '#6F7F99',
+      submit: () => {
+        if (!full) return this.setState({ error: true });
+        this.setState({ done: true });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

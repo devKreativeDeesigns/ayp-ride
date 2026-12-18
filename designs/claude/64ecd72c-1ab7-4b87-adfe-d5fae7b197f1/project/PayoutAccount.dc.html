@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — payout account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; color: #0A1222; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <sc-if value="{{isForm}}" hint-placeholder-val="{{true}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+
+      <div style="display: flex; align-items: center; gap: 11px">
+        <a href="Profile.dc.html" aria-label="Back to profile" style="width: 36px; height: 36px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E8EF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0A1222" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </a>
+        <div style="flex-grow: 1; min-width: 0">
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.3px">Payout account</h1>
+          <div style="font-size: 11px; color: #5C6676; margin-top: 2px">Where your cash-outs land</div>
+        </div>
+        <a href="Earnings.dc.html" style="padding: 8px 11px; border-radius: 12px; background: #E8F4FE; font-size: 11px; font-weight: 700; color: #0067C4; flex-shrink: 0">GH₵ 268.40</a>
+      </div>
+
+      <div>
+        <span style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">YOUR ACCOUNTS</span>
+        <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 9px">
+          <sc-for list="{{accounts}}" as="a" hint-placeholder-count="2">
+            <button type="button" onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="box-sizing: border-box; width: 100%; text-align: left; padding: 13px; border-radius: 18px; background: #FFFFFF; border: 1.5px solid {{a.line}}; display: flex; align-items: center; gap: 12px; box-shadow: {{a.shadow}}">
+              <span style="width: 44px; height: 32px; border-radius: 8px; background: {{a.brandBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: Montserrat, sans-serif; font-size: 10px; font-weight: 800; color: {{a.brandText}}">{{a.brand}}</span>
+              <span style="flex-grow: 1; min-width: 0">
+                <span style="display: block; font-size: 13px; font-weight: 700">{{a.title}}</span>
+                <span style="display: flex; align-items: center; gap: 5px; font-size: 10px; color: {{a.statusColor}}; margin-top: 3px; font-weight: 600">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{a.statusColor}}" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="{{a.statusIcon}}"></path></svg>
+                  {{a.status}}
+                </span>
+              </span>
+              <span style="width: 20px; height: 20px; border-radius: 11px; border: 2px solid {{a.radioLine}}; background: {{a.radioFill}}; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+                <span style="width: 8px; height: 8px; border-radius: 5px; background: {{a.radioDot}}; display: block"></span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 15px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E8EAEE">
+        <div style="font-family: Montserrat, sans-serif; font-size: 14px; font-weight: 800">Add an account</div>
+
+        <div style="display: flex; gap: 5px; padding: 4px; border-radius: 14px; background: #F0F2F6; margin-top: 11px">
+          <sc-for list="{{kinds}}" as="k" hint-placeholder-count="2">
+            <button type="button" onClick="{{k.pick}}" style="flex-grow: 1; min-height: 38px; border-radius: 11px; background: {{k.bg}}; border: none; color: {{k.color}}; font-size: 12px; font-weight: 700; box-shadow: {{k.shadow}}">{{k.label}}</button>
+          </sc-for>
+        </div>
+
+        <div style="margin-top: 12px">
+          <span style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">{{providerLabel}}</span>
+          <div style="display: flex; gap: 7px; margin-top: 8px">
+            <sc-for list="{{providers}}" as="p" hint-placeholder-count="3">
+              <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="flex-grow: 1; min-height: 50px; border-radius: 14px; background: {{p.bg}}; border: 1.5px solid {{p.line}}; color: {{p.color}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px">{{p.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px">
+          <label for="acct-number" style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">{{numberLabel}}</label>
+          <input id="acct-number" type="tel" value="{{numberValue}}" style="box-sizing: border-box; width: 100%; min-height: 52px; margin-top: 7px; padding: 0 14px; border-radius: 15px; border: 1.5px solid #0087F8; background: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.6px; color: #0A1222; outline: none">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 11px; padding: 11px 13px; border-radius: 15px; background: #E6F7EE">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A5C31" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 13l4 4 10-10"></path></svg>
+          <span style="flex-grow: 1; min-width: 0">
+            <span style="display: block; font-size: 10px; color: #0A5C31; letter-spacing: 0.3px">NAME ON THE ACCOUNT</span>
+            <span style="display: block; font-family: Montserrat, sans-serif; font-size: 14px; font-weight: 800; color: #0A1222; margin-top: 2px">KWAME MENSAH</span>
+          </span>
+          <span style="padding: 4px 8px; border-radius: 8px; background: #FFFFFF; font-size: 9px; font-weight: 800; color: #0A5C31; flex-shrink: 0">MATCHED</span>
+        </div>
+
+        <div style="font-size: 10px; color: #5C6676; line-height: 1.45; margin-top: 10px">{{hint}}</div>
+      </div>
+
+      <div style="flex-grow: 1"></div>
+
+      <button type="button" onClick="{{save}}" style="box-sizing: border-box; height: 58px; border-radius: 19px; background: linear-gradient(135deg, #0087F8 0%, #1C3FFD 100%); border: none; padding: 5px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 24px rgba(0,135,248,0.28)">
+        <span style="flex-grow: 1; padding-left: 14px; text-align: left; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF">Save and verify</span>
+        <span style="width: 48px; height: 48px; border-radius: 15px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C3FFD" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+        </span>
+      </button>
+
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isSaved}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+
+      <div style="box-sizing: border-box; padding: 24px 20px; border-radius: 26px; background: linear-gradient(145deg, #0E8A47 0%, #0087F8 100%); color: #FFFFFF; text-align: center">
+        <div style="width: 70px; height: 70px; border-radius: 35px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.6"></circle></svg>
+        </div>
+        <div style="font-family: Montserrat, sans-serif; font-size: 23px; font-weight: 800; margin-top: 13px; letter-spacing: -0.4px">Account saved</div>
+        <div style="font-size: 13px; color: #E4F3FF; line-height: 1.5; margin-top: 6px">{{savedTitle}}<br>Verification is usually done within the hour.</div>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 16px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8EAEE">
+        <div style="font-size: 11px; color: #5C6676; letter-spacing: 0.4px; margin-bottom: 13px">VERIFICATION</div>
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; gap: 13px">
+            <div style="display: flex; flex-direction: column; align-items: center; width: 26px">
+              <span style="width: 26px; height: 26px; border-radius: 13px; background: {{s.dotBg}}; border: 2px solid {{s.ring}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{s.tick}}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="{{s.icon}}"></path></svg>
+              </span>
+              <span style="width: 2px; flex-grow: 1; background: {{s.bar}}; min-height: {{s.gap}}px"></span>
+            </div>
+            <div style="flex-grow: 1; padding-bottom: 14px">
+              <div style="font-size: 13px; font-weight: 700; color: {{s.titleColor}}">{{s.title}}</div>
+              <div style="font-size: 11px; color: #5C6676; margin-top: 2px; line-height: 1.4">{{s.meta}}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: flex; align-items: flex-start; gap: 9px; padding: 12px 13px; border-radius: 16px; background: #FFF4E0; border: 1px solid #F3E0BC">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l9 16H3z"></path><path d="M12 9v5"></path><path d="M12 17h.01"></path></svg>
+        <span style="font-size: 11px; color: #7A5106; line-height: 1.45">Until an account is verified the batch builder skips it, so cash-outs stay pending. Only one account can be primary at a time.</span>
+      </div>
+
+      <div style="flex-grow: 1"></div>
+
+      <a href="Payout.dc.html" style="box-sizing: border-box; min-height: 56px; border-radius: 18px; background: #0087F8; color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Request a payout</a>
+      <button type="button" onClick="{{reset}}" style="min-height: 48px; border-radius: 16px; background: #F0F2F6; border: none; color: #5C6676; font-size: 13px; font-weight: 700">Add another account</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { primary: 0, kind: 0, provider: 0, saved: false };
+  }
+  renderVals() {
+    const accountData = [
+      { brand: 'MTN', brandBg: '#FFC845', brandText: '#3D2600', title: 'MoMo · ···4402', status: 'Verified 9 Nov · primary', ok: true },
+      { brand: 'GCB', brandBg: '#0A2E8F', brandText: '#FFFFFF', title: 'GCB Bank · ···7781', status: 'Waiting for verification', ok: false }
+    ];
+    const accounts = accountData.map((a, i) => {
+      const on = this.state.primary === i;
+      return {
+        brand: a.brand,
+        brandBg: a.brandBg,
+        brandText: a.brandText,
+        title: a.title,
+        status: a.status,
+        statusColor: a.ok ? '#0A5C31' : '#8A5A00',
+        statusIcon: a.ok ? 'M5 13l4 4 10-10' : 'M12 7v5l3 2',
+        on: on,
+        line: on ? '#0087F8' : '#E8EAEE',
+        shadow: on ? '0 6px 16px rgba(0,135,248,0.14)' : 'none',
+        radioLine: on ? '#0087F8' : '#D9DEE6',
+        radioFill: on ? '#0087F8' : '#FFFFFF',
+        radioDot: on ? '#FFFFFF' : 'transparent',
+        pick: () => this.setState({ primary: i })
+      };
+    });
+    const momo = this.state.kind === 0;
+    const kindLabels = ['Mobile money', 'Bank account'];
+    const kinds = kindLabels.map((label, i) => {
+      const on = this.state.kind === i;
+      return {
+        label: label,
+        bg: on ? '#FFFFFF' : 'transparent',
+        color: on ? '#0A1222' : '#5C6676',
+        shadow: on ? '0 2px 8px rgba(10,18,34,0.12)' : 'none',
+        pick: () => this.setState({ kind: i, provider: 0 })
+      };
+    });
+    const providerSets = [
+      ['MTN MoMo', 'Telecel Cash', 'AT Money'],
+      ['GCB Bank', 'Absa', 'Fidelity']
+    ];
+    const providers = providerSets[this.state.kind].map((label, i) => {
+      const on = this.state.provider === i;
+      return {
+        label: label,
+        on: on,
+        bg: on ? '#EEF3FF' : '#FFFFFF',
+        line: on ? '#0087F8' : '#E4E8EF',
+        color: on ? '#0A2E8F' : '#5C6676',
+        pick: () => this.setState({ provider: i })
+      };
+    });
+    const steps = [
+      { title: 'Account submitted', meta: 'Just now, by you', state: 'done' },
+      { title: 'Name check', meta: 'The account name must match your rider profile exactly', state: 'current' },
+      { title: 'Verified and payable', meta: 'An admin marks it verified; the batch builder then includes you', state: 'last' }
+    ].map((s) => ({
+      title: s.title,
+      meta: s.meta,
+      icon: s.state === 'done' ? 'M5 13l4 4 10-10' : (s.state === 'current' ? 'M12 7v5l3 2' : 'M12 12h.01'),
+      ring: s.state === 'done' ? '#0E8A47' : (s.state === 'current' ? '#0087F8' : '#E4E8EF'),
+      dotBg: s.state === 'done' ? '#0E8A47' : (s.state === 'current' ? '#E8F4FE' : '#F7F8FA'),
+      tick: s.state === 'done' ? '#FFFFFF' : (s.state === 'current' ? '#0087F8' : '#B6BDC7'),
+      bar: s.state === 'done' ? '#0E8A47' : '#E4E8EF',
+      gap: s.state === 'last' ? 0 : 16,
+      titleColor: s.state === 'last' ? '#8A93A1' : '#0A1222'
+    }));
+    return {
+      isForm: !this.state.saved,
+      isSaved: this.state.saved,
+      accounts: accounts,
+      kinds: kinds,
+      providers: providers,
+      steps: steps,
+      providerLabel: momo ? 'NETWORK' : 'BANK',
+      numberLabel: momo ? 'MOBILE MONEY NUMBER' : 'ACCOUNT NUMBER',
+      numberValue: momo ? '024 118 4402' : '1441 0092 7781',
+      hint: momo
+        ? 'The number is checked against the network and must be registered in your own name. Payouts go out through Hubtel Send Money.'
+        : 'Bank transfers settle in the next batch after approval. Give the branch sort code if your bank asks for one.',
+      savedTitle: providerSets[this.state.kind][this.state.provider] + (momo ? ' · ···4402' : ' · ···7781'),
+      save: () => this.setState({ saved: true }),
+      reset: () => this.setState({ saved: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP Rider — performance and rating · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0F1A; color: #EAF0F8; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex-grow: 1; box-sizing: border-box; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 11px">
+
+    <div style="display: flex; align-items: center; gap: 11px">
+      <div style="flex-grow: 1; min-width: 0">
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px; font-weight: 600">Performance</h1>
+        <div style="font-size: 11px; color: #8D9BB5; margin-top: 2px">Approved ratings only · seeded at 5.00</div>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 11px; background: #13263C; border: 1px solid #2A3C66; font-size: 11px; font-weight: 700; color: #0087F8">TOP 12%</span>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 15px; border-radius: 19px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; gap: 15px">
+      <div style="text-align: center; flex-shrink: 0">
+        <div style="font-family: Montserrat, sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -1px; line-height: 1">4.86</div>
+        <div style="display: flex; gap: 2px; margin-top: 6px">
+          <sc-for list="{{stars}}" as="star" hint-placeholder-count="5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="{{star.fill}}" stroke="none" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.7 6.6 19.6l1.2-6.1L3.3 9.3l6.1-.7z"></path></svg>
+          </sc-for>
+        </div>
+        <div style="font-size: 10px; color: #8D9BB5; margin-top: 6px">148 ratings</div>
+      </div>
+      <div style="flex-grow: 1; min-width: 0">
+        <sc-for list="{{dist}}" as="d" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 6px">
+            <span style="font-size: 10px; color: #8D9BB5; width: 14px; text-align: right">{{d.star}}</span>
+            <span style="flex-grow: 1; height: 7px; border-radius: 4px; background: #E2E6EC; display: block; overflow: hidden">
+              <span style="display: block; width: {{d.pct}}%; height: 7px; border-radius: 4px; background: {{d.fill}}"></span>
+            </span>
+            <span style="font-size: 10px; color: #6F7F99; width: 22px">{{d.count}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{metrics}}" as="m" hint-placeholder-count="4">
+        <button type="button" onClick="{{m.pick}}" style="box-sizing: border-box; text-align: left; padding: 13px; border-radius: 17px; background: {{m.bg}}; border: 1px solid {{m.line}}; display: block">
+          <span style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 10px; color: #8D9BB5; letter-spacing: 0.4px">{{m.label}}</span>
+            <span style="width: 7px; height: 7px; border-radius: 4px; background: {{m.tint}}"></span>
+          </span>
+          <span style="display: block; font-family: Montserrat, sans-serif; font-size: 23px; font-weight: 600; color: #EAF0F8; margin-top: 7px">{{m.value}}</span>
+          <span style="display: block; height: 6px; border-radius: 3px; background: #E2E6EC; margin-top: 9px; overflow: hidden">
+            <span style="display: block; width: {{m.pct}}%; height: 6px; border-radius: 3px; background: {{m.tint}}"></span>
+          </span>
+          <span style="display: block; font-size: 10px; color: #6F7F99; margin-top: 6px">{{m.note}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 14px 15px; border-radius: 19px; background: #FBE9FE; border: 1px solid #50275C">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #EFA2FF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EFA2FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M13 3L6 13h5l-1 8 7-10h-5z"></path></svg>
+          DELIVERY STREAK
+        </span>
+        <span style="font-size: 11px; color: #EFA2FF">best 14 · bonus at 10</span>
+      </div>
+      <div style="display: flex; gap: 5px; margin-top: 12px">
+        <sc-for list="{{streak}}" as="s" hint-placeholder-count="10">
+          <span style="flex-grow: 1; height: 9px; border-radius: 5px; background: {{s.fill}}; display: block"></span>
+        </sc-for>
+      </div>
+      <div style="font-size: 11px; color: #EFA2FF; margin-top: 10px">6 in a row, no failed attempts. 4 more for the GH₵ 20 bonus.</div>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 14px 15px; border-radius: 19px; background: #121B2B; border: 1px solid #22304A">
+      <div style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px">WHAT CUSTOMERS TAP MOST</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px">
+        <span style="padding: 7px 11px; border-radius: 11px; background: #13263C; border: 1px solid #2A3C66; font-size: 12px; font-weight: 600; color: #5BC8FF">On time · 112</span>
+        <span style="padding: 7px 11px; border-radius: 11px; background: #06243A; border: 1px solid #0B4D6B; font-size: 12px; font-weight: 600; color: #7FD6F5">Polite · 98</span>
+        <span style="padding: 7px 11px; border-radius: 11px; background: #1A2437; border: 1px solid #D7DBE2; font-size: 12px; font-weight: 600; color: #2A3240">Careful · 71</span>
+      </div>
+      <div style="display: flex; gap: 9px; padding: 11px 12px; border-radius: 13px; background: #F0F0F3; border: 1px solid #E2E6EC; margin-top: 12px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFB84D" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M8 11c0-3 2-5 5-5"></path><path d="M5 17c-1-6 2-11 8-12"></path></svg>
+        <span style="font-size: 12px; color: #2A3240; line-height: 1.45">“Called before arriving and waited while I found my code. Smooth.” · 5★ two days ago</span>
+      </div>
+    </div>
+
+  </div>
+
+  <nav style="box-sizing: border-box; height: 70px; border-top: 1px solid #E2E6EC; background: #121B2B; display: flex; align-items: center; padding: 0 10px">
+    <a href="MainDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"></path></svg>
+      Home
+    </a>
+    <a href="JobOfferDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18l-2 12H5z"></path><path d="M8 7V5a4 4 0 0 1 8 0v2"></path></svg>
+      Jobs
+    </a>
+    <a href="EarningsDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8D9BB5; font-size: 10px; font-weight: 500; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D9BB5" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M21 19H3"></path></svg>
+      Earnings
+    </a>
+    <a href="PerformanceDark.dc.html" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #0087F8; font-size: 10px; font-weight: 600; padding: 10px 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5BC8FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.6-4.2 3.9 1.1 5.7L12 15.9 7.1 18.5l1.1-5.7L4 8.9l5.6-.6z"></path></svg>
+      Score
+    </a>
+  </nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0087F8","options":["#0087F8","#00AFF0","#FFB84D","#EFA2FF"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { metric: 0 };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#0087F8';
+    const dist = [
+      { star: '5', count: 131, pct: 89, fill: accent },
+      { star: '4', count: 12, pct: 8, fill: '#00AFF0' },
+      { star: '3', count: 3, pct: 2, fill: '#FFB84D' },
+      { star: '2', count: 1, pct: 1, fill: '#B01226' },
+      { star: '1', count: 1, pct: 1, fill: '#B01226' }
+    ];
+    const base = [
+      { label: 'ON-TIME RATE', value: '96%', pct: 96, tint: accent, note: '4 late of 126 this month' },
+      { label: 'ACCEPTANCE', value: '91%', pct: 91, tint: '#00AFF0', note: '11 declines of 128 offers' },
+      { label: 'COMPLETION', value: '99%', pct: 99, tint: '#EFA2FF', note: '1 failed attempt, retried' },
+      { label: 'AT THE DOOR', value: '2.4m', pct: 72, tint: '#FFB84D', note: 'arrival to code verified' }
+    ];
+    const metrics = base.map((m, i) => ({
+      label: m.label,
+      value: m.value,
+      pct: m.pct,
+      tint: m.tint,
+      note: m.note,
+      bg: this.state.metric === i ? '#223047' : '#121B2B',
+      line: this.state.metric === i ? '#2A3C66' : '#22304A',
+      pick: () => this.setState({ metric: i })
+    }));
+    const streak = [];
+    for (let i = 0; i < 10; i += 1) {
+      streak.push({ fill: i < 6 ? '#EFA2FF' : '#50275C' });
+    }
+    return {
+      stars: [0, 1, 2, 3, 4].map((i) => ({ fill: i < 5 ? '#FFB84D' : '#2A3850' })),
+      dist: dist,
+      metrics: metrics,
+      streak: streak
+    };
+  }
+}
+</script>
+</body>
+</html>

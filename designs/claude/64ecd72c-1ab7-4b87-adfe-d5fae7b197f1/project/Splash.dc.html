@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — splash 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;padding:0}
+@keyframes ayp-spin{to{transform:rotate(360deg)}}
+@keyframes ayp-halo{0%{transform:scale(.68);opacity:.5}100%{transform:scale(1.55);opacity:0}}
+@keyframes ayp-burst{0%{transform:scale(.8);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+@keyframes ayp-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ayp-pop{0%{opacity:0;transform:scale(.6)}62%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes ayp-bar{from{width:0}to{width:100%}}
+@keyframes ayp-dash{to{stroke-dashoffset:-240}}
+@keyframes ayp-float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(162deg, #0087F8 0%, #1C3FFD 58%, #0A2E8F 100%); color: #FFFFFF; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+    <g fill="#FFFFFF" opacity="0.1">
+      <circle cx="340" cy="120" r="104" style="animation: ayp-float 7s ease-in-out infinite"></circle>
+      <circle cx="40" cy="690" r="64" style="animation: ayp-float 9s ease-in-out infinite reverse"></circle>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="2.4" fill="none" opacity="0.22" stroke-linecap="round" stroke-dasharray="26 22" style="animation: ayp-dash 9s linear infinite">
+      <path d="M-40 742 C 80 742 110 606 220 606 S 340 476 440 476"></path>
+      <path d="M-40 812 C 110 812 150 676 270 676 S 380 556 440 556"></path>
+    </g>
+  </svg>
+
+  <div style="position: relative; flex-grow: 1; box-sizing: border-box; padding: 20px 24px 26px; display: flex; flex-direction: column">
+
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 2.4px; color: rgba(255,255,255,0.75)">01 / 03</span>
+      <a href="Onboard1.dc.html" style="padding: 9px 15px; border-radius: 13px; background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 700">Skip intro</a>
+    </div>
+
+    <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px">
+
+      <button type="button" onClick="{{rev}}" aria-label="Spin the wheel" style="position: relative; width: 236px; height: 236px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 118px; border: 2px solid rgba(255,255,255,0.5); animation: ayp-halo 3.1s ease-out infinite"></span>
+        <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 118px; border: 2px solid rgba(255,255,255,0.4); animation: ayp-halo 3.1s ease-out 1.05s infinite"></span>
+        <span style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 118px; border: 2.5px solid #FFFFFF; opacity: 0; animation: {{burst}}"></span>
+        <svg width="196" height="196" viewBox="0 0 130 130" role="img" aria-label="AYP RIDE" style="position: relative; filter: drop-shadow(0 12px 26px rgba(2,22,70,0.4)); animation: ayp-pop 0.8s cubic-bezier(.2,.9,.3,1.2) both">
+          <circle cx="65" cy="65" r="56" fill="rgba(255,255,255,0.1)"></circle>
+          <g style="transform-origin: 65px 65px; animation: {{spin}}">
+            <circle cx="65" cy="65" r="48" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-dasharray="10.2 8" stroke-linecap="butt"></circle>
+          </g>
+          <circle cx="65" cy="65" r="36" fill="#FFFFFF" opacity="0.17"></circle>
+          <g transform="translate(65 65) rotate(-34) scale(1.3)">
+            <path d="M-13 0 L-13 -17 A 13 13 0 0 1 13 -17 L 13 0 Z" fill="#DE55FA" stroke="#FFFFFF" stroke-width="2.6"></path>
+            <path d="M-13 0 L-13 17 A 13 13 0 0 0 13 17 L 13 0 Z" fill="#00AFF0" stroke="#FFFFFF" stroke-width="2.6"></path>
+          </g>
+          <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.85">
+            <path d="M2 48 H22"></path>
+            <path d="M-4 65 H14"></path>
+            <path d="M2 82 H22"></path>
+          </g>
+        </svg>
+      </button>
+
+      <div style="text-align: center; animation: ayp-rise 0.7s ease-out 0.25s both">
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 46px; font-weight: 800; letter-spacing: -1.6px; line-height: 1">AYP RIDE</h1>
+        <div style="font-size: 14px; font-weight: 600; letter-spacing: 3.4px; color: #BFE0FF; margin-top: 10px">MEDICINE, MOVING</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); animation: ayp-rise 0.7s ease-out 0.45s both">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.4px">{{hint}}</span>
+        <span style="display: flex; align-items: flex-end; gap: 3px">
+          <sc-for list="{{meter}}" as="bar" hint-placeholder-count="4">
+            <span style="width: 5px; height: {{bar.h}}; border-radius: 3px; background: {{bar.fill}}; display: block"></span>
+          </sc-for>
+        </span>
+      </div>
+
+    </div>
+
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; animation: ayp-rise 0.7s ease-out 0.6s both">
+
+      <div style="display: flex; gap: 7px">
+        <span style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.3); overflow: hidden; display: block">
+          <span style="display: block; height: 4px; border-radius: 3px; background: #FFFFFF; animation: ayp-bar 2.6s linear both"></span>
+        </span>
+        <a href="Splash2.dc.html" aria-label="Second splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.3); display: block"></a>
+        <a href="Splash3.dc.html" aria-label="Third splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.3); display: block"></a>
+      </div>
+
+      <a href="Splash2.dc.html" style="box-sizing: border-box; min-height: 58px; border-radius: 19px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.42); display: flex; align-items: center; gap: 12px; padding: 0 8px 0 18px">
+        <span style="flex-grow: 1; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700">Tap to keep moving</span>
+        <span style="width: 42px; height: 42px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C3FFD" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h12"></path><path d="M12 5l7 7-7 7"></path></svg>
+        </span>
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { revs: 0 };
+  }
+
+  renderVals() {
+    const revs = this.state.revs;
+    const durations = ['6.5s', '2.8s', '1.4s', '0.7s'];
+    const step = Math.min(revs, 3);
+    const labels = ['Tap the wheel', 'Rolling', 'Picking up speed', 'Full throttle'];
+    const heights = ['10px', '14px', '18px', '22px'];
+
+    return {
+      spin: 'ayp-spin ' + durations[step] + ' linear infinite',
+      burst: revs === 0 ? 'none' : 'ayp-burst ' + (0.85 + 0.02 * (revs % 4)) + 's ease-out 1',
+      hint: labels[step],
+      meter: heights.map(function (h, i) {
+        return { h: h, fill: i <= step && revs > 0 ? '#FFFFFF' : 'rgba(255,255,255,0.35)' };
+      }),
+      rev: () => this.setState({ revs: revs + 1 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -30,8 +30,11 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# local env files — `.env` itself, not just `.env.*.local`:
+# the API base and any key belong on the machine, never in the repo.
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo

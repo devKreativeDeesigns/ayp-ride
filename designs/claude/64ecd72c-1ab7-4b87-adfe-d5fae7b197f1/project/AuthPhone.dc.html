@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — sign in or apply</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4F6FA; color: #0A1222; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="position: relative; height: 282px; flex-shrink: 0; background: linear-gradient(150deg, #0A2E8F 0%, #1C3FFD 58%, #0087F8 100%); border-radius: 0 0 34px 34px; overflow: hidden">
+    <svg width="390" height="282" viewBox="0 0 390 282" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+      <g fill="#FFFFFF" opacity="0.07">
+        <circle cx="330" cy="40" r="110"></circle>
+        <circle cx="36" cy="250" r="78"></circle>
+      </g>
+      <g stroke="#FFFFFF" opacity="0.14" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M-10 196 C 70 196 96 132 180 132 S 300 70 400 70"></path>
+      </g>
+    </svg>
+
+    <div style="position: relative; box-sizing: border-box; height: 100%; padding: 20px 24px 22px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <a href="Onboard1.dc.html" aria-label="Back to onboarding" style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </a>
+        <a href="Help.dc.html" style="padding: 8px 13px; border-radius: 12px; background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 700; color: #FFFFFF">Need help?</a>
+      </div>
+
+      <div style="flex-grow: 1; display: flex; align-items: center; gap: 15px; margin-top: 4px">
+        <svg width="92" height="92" viewBox="0 0 130 130" role="img" aria-label="AYP RIDE" style="flex-shrink: 0">
+          <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.8">
+            <path d="M2 48 H24"></path>
+            <path d="M-6 65 H16"></path>
+            <path d="M2 82 H24"></path>
+          </g>
+          <circle cx="72" cy="65" r="52" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-dasharray="10.2 8" stroke-linecap="butt"></circle>
+          <circle cx="72" cy="65" r="40" fill="#061C58"></circle>
+          <g transform="translate(72 65) rotate(-34) scale(1.3)">
+            <path d="M-13 0 L-13 -17 A 13 13 0 0 1 13 -17 L 13 0 Z" fill="#DE55FA" stroke="#FFFFFF" stroke-width="2.4"></path>
+            <path d="M-13 0 L-13 17 A 13 13 0 0 0 13 17 L 13 0 Z" fill="#00AFF0" stroke="#FFFFFF" stroke-width="2.4"></path>
+          </g>
+        </svg>
+        <div style="flex-grow: 1; min-width: 0">
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 29px; font-weight: 800; color: #FFFFFF; line-height: 1.08; letter-spacing: -0.8px">{{title}}</h1>
+          <div style="font-size: 12px; color: #CFE2FF; line-height: 1.5; margin-top: 8px">{{subtitle}}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <sc-for list="{{proof}}" as="p" hint-placeholder-count="3">
+          <div style="flex-grow: 1; box-sizing: border-box; padding: 8px 10px; border-radius: 13px; background: rgba(255,255,255,0.14)">
+            <div style="font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 800; color: #FFFFFF">{{p.value}}</div>
+            <div style="font-size: 9px; color: #CFE2FF; letter-spacing: 0.3px; margin-top: 2px">{{p.label}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; min-height: 0; box-sizing: border-box; margin-top: -24px; background: #FFFFFF; border-radius: 30px 30px 0 0; box-shadow: 0 -10px 30px rgba(10,18,34,0.12); padding: 18px 20px 18px; display: flex; flex-direction: column; gap: 12px; position: relative">
+
+    <div style="display: flex; gap: 5px; padding: 4px; border-radius: 15px; background: #F0F2F6">
+      <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="2">
+        <button type="button" onClick="{{tab.pick}}" style="flex-grow: 1; min-height: 40px; border-radius: 12px; background: {{tab.bg}}; border: none; color: {{tab.color}}; font-family: Montserrat, sans-serif; font-size: 13px; font-weight: 700; box-shadow: {{tab.shadow}}">{{tab.label}}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isRegister}}" hint-placeholder-val="{{true}}">
+      <div>
+        <label for="rider-name" style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">FULL NAME · AS ON YOUR GHANA CARD</label>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 7px; padding: 0 14px; border-radius: 16px; border: 1.5px solid #E4E8EF; background: #FFFFFF">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A1" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="8.5" r="3.6"></circle><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"></path></svg>
+          <input id="rider-name" type="text" value="Kwame Mensah" style="box-sizing: border-box; flex-grow: 1; min-width: 0; min-height: 52px; border: none; background: none; font-size: 15px; font-weight: 600; color: #0A1222; outline: none">
+        </div>
+      </div>
+    </sc-if>
+
+    <div>
+      <label for="rider-phone" style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">PHONE NUMBER</label>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 7px; padding: 0 6px 0 12px; border-radius: 16px; border: 1.5px solid #0087F8; background: #FFFFFF; box-shadow: 0 4px 14px rgba(0,135,248,0.14)">
+        <span style="display: flex; align-items: center; gap: 7px; flex-shrink: 0">
+          <span style="width: 24px; height: 17px; border-radius: 3px; background: linear-gradient(180deg, #CE1126 33%, #FCD116 33%, #FCD116 66%, #006B3F 66%); display: block"></span>
+          <span style="font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700">+233</span>
+          <span style="width: 1px; height: 22px; background: #E4E8EF; display: block"></span>
+        </span>
+        <input id="rider-phone" type="tel" value="24 118 4402" style="box-sizing: border-box; flex-grow: 1; min-width: 0; min-height: 56px; border: none; background: none; font-family: Montserrat, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.6px; color: #0A1222; outline: none">
+        <span style="width: 34px; height: 34px; border-radius: 11px; background: #E6F7EE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 4px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0E8A47" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+        </span>
+      </div>
+    </div>
+
+    <sc-if value="{{isRegister}}" hint-placeholder-val="{{true}}">
+      <div>
+        <span style="display: block; font-size: 11px; font-weight: 700; color: #5C6676; letter-spacing: 0.4px">WHAT DO YOU RIDE?</span>
+        <div style="display: flex; gap: 8px; margin-top: 8px">
+          <sc-for list="{{vehicles}}" as="v" hint-placeholder-count="4">
+            <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="flex-grow: 1; min-height: 76px; border-radius: 18px; background: {{v.bg}}; border: 1.5px solid {{v.line}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: {{v.color}}; font-size: 10px; font-weight: 700; box-shadow: {{v.shadow}}">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{v.color}}" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="{{v.icon}}"></path></svg>
+              {{v.label}}
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 9px; padding: 11px 13px; border-radius: 15px; background: #F4F6FA">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0067C4" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="2.6"></circle></svg>
+        <span style="flex-grow: 1; font-size: 12px; font-weight: 600">Greater Accra</span>
+        <span style="padding: 4px 8px; border-radius: 8px; background: #E8F4FE; font-size: 10px; font-weight: 700; color: #0067C4">DETECTED</span>
+      </div>
+    </sc-if>
+
+    <div style="flex-grow: 1"></div>
+
+    <a href="AuthOtp.dc.html" style="box-sizing: border-box; height: 62px; border-radius: 20px; background: linear-gradient(135deg, #0087F8 0%, #1C3FFD 100%); padding: 5px; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 24px rgba(0,135,248,0.3); color: #FFFFFF">
+      <span style="flex-grow: 1; padding-left: 14px; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700">{{cta}}</span>
+      <span style="width: 52px; height: 52px; border-radius: 16px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C3FFD" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h12"></path><path d="M12 5l7 7-7 7"></path></svg>
+      </span>
+    </a>
+
+    <div style="display: flex; align-items: flex-start; gap: 9px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E8A47" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M12 3l8 4v6c0 5-4 7-8 8-4-1-8-3-8-8V7z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      <span style="font-size: 10px; color: #5C6676; line-height: 1.45">{{note}}</span>
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startOnRegister":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: null, vehicle: 0 };
+  }
+  renderVals() {
+    const register = this.state.mode === null ? (this.props.startOnRegister ?? true) : this.state.mode === 1;
+    const tabLabels = ['Sign in', 'Apply to ride'];
+    const tabs = tabLabels.map((label, i) => {
+      const on = (i === 1) === register;
+      return {
+        label: label,
+        bg: on ? '#FFFFFF' : 'transparent',
+        color: on ? '#0A1222' : '#5C6676',
+        shadow: on ? '0 2px 8px rgba(10,18,34,0.12)' : 'none',
+        pick: () => this.setState({ mode: i })
+      };
+    });
+    const vehicleData = [
+      { label: 'Moto', icon: 'M5 17h2l2-5h7l2 5h2 M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4' },
+      { label: 'Bicycle', icon: 'M6 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M18 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M8 15l4-7h4' },
+      { label: 'Car', icon: 'M4 16v-3l2-5h12l2 5v3 M7 19v-2 M17 19v-2' },
+      { label: 'On foot', icon: 'M13 4a1.6 1.6 0 1 0 0 3 1.6 1.6 0 0 0 0-3 M12 9l-2 5 3 1 1 5 M10 14l-3 1' }
+    ];
+    const vehicles = vehicleData.map((v, i) => {
+      const on = this.state.vehicle === i;
+      return {
+        label: v.label,
+        icon: v.icon,
+        on: on,
+        bg: on ? '#EEF3FF' : '#FFFFFF',
+        line: on ? '#0087F8' : '#E4E8EF',
+        color: on ? '#0A2E8F' : '#5C6676',
+        shadow: on ? '0 6px 16px rgba(0,135,248,0.16)' : 'none',
+        pick: () => this.setState({ vehicle: i })
+      };
+    });
+    return {
+      tabs: tabs,
+      vehicles: vehicles,
+      isRegister: register,
+      proof: [
+        { value: '1,284', label: 'RIDERS ON AYP' },
+        { value: '42', label: 'PHARMACIES' },
+        { value: '4.9', label: 'AVG RATING' }
+      ],
+      title: register ? 'Ride with AYP' : 'Welcome back',
+      subtitle: register
+        ? 'Three fields, one SMS code, and an admin approval. Most riders are live the same day.'
+        : 'Enter the number on your rider account and we will text you a code.',
+      cta: register ? 'Send my code' : 'Sign in',
+      note: register
+        ? 'Your Ghana Card and licence upload after approval, into private storage only an AYP admin can open. We never show your documents to a pharmacy or a customer.'
+        : 'Riders sign in through this app only. The AYP web portal turns a rider login away — that is by design, not a fault.'
+    };
+  }
+}
+</script>
+</body>
+</html>

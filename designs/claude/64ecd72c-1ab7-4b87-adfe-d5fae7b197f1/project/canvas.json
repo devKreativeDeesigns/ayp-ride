@@ -1,0 +1,649 @@
+{
+  "attachments": {},
+  "boards": {
+    "ActiveDelivery.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "12 \u00b7 Live delivery",
+      "w": 390,
+      "x": 1410,
+      "y": 1250
+    },
+    "ActiveDeliveryDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D4 \u00b7 Live delivery",
+      "w": 390,
+      "x": 1410,
+      "y": 5000
+    },
+    "AuthOtp.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "08 \u00b7 Verify + approval",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "AuthPhone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "07 \u00b7 Sign in / apply",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Brand.dc.html": {
+      "h": 740,
+      "radius": 20,
+      "title": "22 \u00b7 AYP RIDE logo system",
+      "w": 1000,
+      "x": 0,
+      "y": 3750
+    },
+    "Chat.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "13 \u00b7 Customer chat",
+      "w": 390,
+      "x": 1880,
+      "y": 1250
+    },
+    "ChatDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D5 \u00b7 Customer chat",
+      "w": 390,
+      "x": 1880,
+      "y": 5000
+    },
+    "Earnings.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "15 \u00b7 Earnings analytics",
+      "w": 390,
+      "x": 0,
+      "y": 2500
+    },
+    "EarningsDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D7 \u00b7 Earnings analytics",
+      "w": 390,
+      "x": 2820,
+      "y": 5000
+    },
+    "Handover.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "14 \u00b7 Doorstep handover",
+      "w": 390,
+      "x": 2350,
+      "y": 1250
+    },
+    "HandoverDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D6 \u00b7 Doorstep handover",
+      "w": 390,
+      "x": 2350,
+      "y": 5000
+    },
+    "Help.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "20 \u00b7 Help & support",
+      "w": 390,
+      "x": 2350,
+      "y": 2500
+    },
+    "HelpDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D12 \u00b7 Help & support",
+      "w": 390,
+      "x": 1410,
+      "y": 6250
+    },
+    "JobOffer.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "11 \u00b7 Offer detail",
+      "w": 390,
+      "x": 940,
+      "y": 1250
+    },
+    "JobOfferDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D3 \u00b7 Offer detail",
+      "w": 390,
+      "x": 940,
+      "y": 5000
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "09 \u00b7 Home \u00b7 map + swipe sheet",
+      "w": 390,
+      "x": 0,
+      "y": 1250
+    },
+    "MainDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D1 \u00b7 Home \u00b7 map + sheet",
+      "w": 390,
+      "x": 0,
+      "y": 5000
+    },
+    "Onboard1.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "04 \u00b7 Onboarding 1",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Onboard2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "05 \u00b7 Onboarding 2",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Onboard3.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "06 \u00b7 Onboarding 3",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "OrderRequest.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "10 \u00b7 Request received",
+      "w": 390,
+      "x": 470,
+      "y": 1250
+    },
+    "OrderRequestDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D2 \u00b7 Request received",
+      "w": 390,
+      "x": 470,
+      "y": 5000
+    },
+    "Payout.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "17 \u00b7 Payout request",
+      "w": 390,
+      "x": 940,
+      "y": 2500
+    },
+    "PayoutAccount.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "18 \u00b7 Payout account",
+      "w": 390,
+      "x": 1410,
+      "y": 2500
+    },
+    "PayoutAccountDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D10 \u00b7 Payout account",
+      "w": 390,
+      "x": 470,
+      "y": 6250
+    },
+    "PayoutDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D9 \u00b7 Payout request",
+      "w": 390,
+      "x": 0,
+      "y": 6250
+    },
+    "Performance.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "16 \u00b7 Performance",
+      "w": 390,
+      "x": 470,
+      "y": 2500
+    },
+    "PerformanceDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D8 \u00b7 Performance",
+      "w": 390,
+      "x": 3290,
+      "y": 5000
+    },
+    "Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "19 \u00b7 Rider profile",
+      "w": 390,
+      "x": 1880,
+      "y": 2500
+    },
+    "ProfileDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D11 \u00b7 Rider profile",
+      "w": 390,
+      "x": 940,
+      "y": 6250
+    },
+    "ReportProblem.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "21 \u00b7 Report a problem",
+      "w": 390,
+      "x": 2820,
+      "y": 2500
+    },
+    "ReportProblemDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "D13 \u00b7 Report a problem",
+      "w": 390,
+      "x": 1880,
+      "y": 6250
+    },
+    "SomethingWrong.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "E1 \u00b7 Something went wrong \u00b7 4 states",
+      "w": 390,
+      "x": 0,
+      "y": 13750
+    },
+    "SomethingWrongDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "E2 \u00b7 Something went wrong \u00b7 dark",
+      "w": 390,
+      "x": 470,
+      "y": 13750
+    },
+    "Splash.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "01 \u00b7 Splash 1 \u00b7 blue",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Splash2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "02 \u00b7 Splash 2 \u00b7 capsule",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Splash3.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "03 \u00b7 Splash 3 \u00b7 hub tile",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-11T00:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11",
+    "t12",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9",
+    "n10",
+    "n11",
+    "n12",
+    "n13",
+    "n14",
+    "t13",
+    "n15"
+  ],
+  "notes": {
+    "n1": {
+      "fill": "blue",
+      "text": "Three splash screens run as one motion: the wheel pops in and keeps turning, the wordmark rises, the backdrop drifts, and the bar at the bottom fills for 2.6s before the next screen. Same mark on all three, three different colour fields \u2014 AYP blue, the capsule pair, the HUB tile. Tap the wheel on each: screen 1 revs it, screen 2 walks the delivery through its legs, screen 3 counts cedis onto today's total.",
+      "w": 320,
+      "x": 3790,
+      "y": 0
+    },
+    "n10": {
+      "fill": "purple",
+      "text": "The customer screens hold the other half of the handover: the code lives on the customer's phone, never in the rider's chat. Tracking says the honest thing when a rider is late instead of holding the promised time, and the tip is marked fee-free because the rider really does keep all of it.",
+      "w": 320,
+      "x": 3790,
+      "y": 8750
+    },
+    "n11": {
+      "fill": "blue",
+      "text": "Admin is desk work: a live board of what needs a human, the dispatcher's own rules (late threshold, offer timeout, the 60-minute phone window), rider approval against four documents, and OTP-gated Send Money batches that skip \u2014 loudly \u2014 any rider whose payment account is not verified. Charts show promised against real arrival, not just volume.",
+      "w": 340,
+      "x": 6200,
+      "y": 10000
+    },
+    "n12": {
+      "fill": "teal",
+      "text": "Monitoring is the room nobody visits until something breaks: a live line chart with figures down the left, twelve tappable points, and the pipeline, integrations, jobs and errors behind four tabs. The heat map answers \u201cwhere is the demand\u201d by the cell \u2014 tap one for its area, region and district, coordinates, riders online and how many more are needed; zoom goes from twelve Accra areas down to six street clusters. Exports give a real PDF overview as well as CSV, with the page previewed before anything is generated.",
+      "w": 340,
+      "x": 6200,
+      "y": 11250
+    },
+    "n13": {
+      "fill": "orange",
+      "text": "Four screens for buttons that used to go nowhere. Tell customer writes the honest delay note, picks a new ETA and chooses whether to make it right. Reassign ranks who can take over, compares the ETA now against after, and says plainly that the old rider keeps the base fee. The offer chain shows each rider in turn, moves on by itself after 45 seconds, and ends \u2014 when everyone has passed \u2014 on \u201cno riders currently available\u201d with four ways out. Pause auto-dispatch asks for a scope, a timer and a reason, and writes all three to the audit log.",
+      "w": 340,
+      "x": 6200,
+      "y": 12500
+    },
+    "n14": {
+      "fill": "green",
+      "text": "One error screen, four honest states: offline, our servers not answering, an action that stopped halfway, and the moment it all comes back. It never blames the rider, it says what was checked and what is safe (the shift, the code, the money), and the second retry recovers. Reachable from the customer's call sheet, the rider's help screen and admin monitoring.",
+      "w": 320,
+      "x": 940,
+      "y": 13750
+    },
+    "n15": {
+      "fill": "teal",
+      "text": "A rider is created once, in one place. The branch can start one off \u2014 name, phone, what they ride \u2014 and that is the whole of what a counter ever handles: the invite goes out by SMS and the rider uploads their own Ghana Card, licence, insurance and bike photo. Admin can key the same rider in directly, with the four documents and the payout account in front of them. Either way the rider starts WAITING, cannot sign in, and is offered nothing until an admin approves. Missing insurance still keeps them off motorcycle offers, and an unverified payout account is still skipped by the Send Money batch.",
+      "w": 320,
+      "x": 1990,
+      "y": 15000
+    },
+    "n2": {
+      "fill": "purple",
+      "text": "Onboarding keeps the skip pill and the white dots; the dots are real links. Auth is two-step OTP on /api/v1/mobile/delivery/auth/, and a new rider waits on PENDING until an admin approves.",
+      "w": 320,
+      "x": 3790,
+      "y": 560
+    },
+    "n3": {
+      "fill": "green",
+      "text": "Home has four states on one artboard: offline (swipe to go online), online (swipe at the sheet's top to go offline; a request lands by itself after ~2.6s), request (countdown + swipe to accept), and ride \u2014 where everything but the ride disappears: no stats, no quick buttons, no tab bar.",
+      "w": 320,
+      "x": 3790,
+      "y": 1250
+    },
+    "n4": {
+      "fill": "teal",
+      "text": "The quick buttons (Jobs, Earnings, Help, Payout) live inside the sheet under the swipe control, so they are there when idle and gone on a ride.",
+      "w": 320,
+      "x": 3790,
+      "y": 1810
+    },
+    "n5": {
+      "fill": "green",
+      "text": "Money rules: gross \u2192 platform fee \u2192 net on every row, tips fee-free, amounts computed server-side. A payout account must be verified or the batch builder skips it \u2014 that gap exists on the pharmacy side today, so rider verification is wired from day one.",
+      "w": 320,
+      "x": 3790,
+      "y": 2500
+    },
+    "n6": {
+      "fill": "orange",
+      "text": "Support: SOS for anything physical, chat / call ops / callback, six topics, and the open ticket. Report a problem carries the GPS point, turns red for accident or injury, and says plainly that a stopped trip still pays the base fee.",
+      "w": 320,
+      "x": 3790,
+      "y": 3020
+    },
+    "n7": {
+      "fill": "blue",
+      "text": "The mark: ring radius 52, tread stroke 13, dash 10.2 on 8 (18 blocks), hub disc radius 40, the HUB capsule rotated \u221234\u00b0 at 1.3\u00d7, three streaks at y 48 / 65 / 82 entering where the tread breaks. Swap in the real icon-ayp.svg paths at build time.",
+      "w": 320,
+      "x": 3790,
+      "y": 3750
+    },
+    "n8": {
+      "fill": "purple",
+      "text": "Dark is the same thirteen screens, not a different design: page #0A0F1A, cards #121B2B, wells #1A2437, hairlines #22304A, text #EAF0F8 over #8D9BB5. Accents go back to their vivid form (cyan #00AFF0, magenta #DE55FA, amber #FFB84D, mint #2FD27E) with tinted dark backings instead of pastel ones; the map loses its white road casings for #243044. Every link inside this set stays dark, so you can walk the whole night flow. The rider's own gradients (#0087F8 \u2192 #1C3FFD) are untouched in both themes.",
+      "w": 320,
+      "x": 3790,
+      "y": 5000
+    },
+    "n9": {
+      "fill": "teal",
+      "text": "The provider side answers one question: who carries our bags. A branch can run its own riders, lean on the platform pool, or offer to its own first and open to the pool after 90 seconds. Blocking a rider is branch-level only \u2014 documents, suspensions and payouts stay with the platform, which is why the pharmacy never sees a Ghana Card here.",
+      "w": 320,
+      "x": 3790,
+      "y": 7500
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Opening sequence, onboarding & sign-in",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t10": {
+      "kind": "title1",
+      "maxW": 6060,
+      "text": "Admin \u2014 monitoring, demand and exports (1440 \u00d7 900)",
+      "w": 240,
+      "x": 0,
+      "y": 10950
+    },
+    "t11": {
+      "kind": "title1",
+      "maxW": 6060,
+      "text": "Admin \u2014 the screens the dead buttons now open",
+      "w": 240,
+      "x": 0,
+      "y": 12200
+    },
+    "t12": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Every app \u2014 when something goes wrong",
+      "w": 240,
+      "x": 0,
+      "y": 13450
+    },
+    "t13": {
+      "kind": "title1",
+      "maxW": 1910,
+      "text": "Adding riders \u2014 the pharmacy asks, the platform approves",
+      "w": 240,
+      "x": 0,
+      "y": 14700
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Shift, the request & the road",
+      "w": 240,
+      "x": 0,
+      "y": 950
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "Money, score, support",
+      "w": 240,
+      "x": 0,
+      "y": 2200
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 1000,
+      "text": "The AYP RIDE mark",
+      "w": 240,
+      "x": 0,
+      "y": 3450
+    },
+    "t5": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Night shift \u2014 the same screens in dark",
+      "w": 240,
+      "x": 0,
+      "y": 4700
+    },
+    "t6": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Night shift, continued",
+      "w": 240,
+      "x": 0,
+      "y": 5950
+    },
+    "t7": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "AYP HUB \u2014 the pharmacy's own riders and rides",
+      "w": 240,
+      "x": 0,
+      "y": 7200
+    },
+    "t8": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Ask Your Pharm \u2014 what the customer sees",
+      "w": 240,
+      "x": 0,
+      "y": 8450
+    },
+    "t9": {
+      "kind": "title1",
+      "maxW": 6060,
+      "text": "Admin \u2014 delivery operations (1440 \u00d7 900)",
+      "w": 240,
+      "x": 0,
+      "y": 9700
+    }
+  },
+  "order": [
+    "Splash.dc.html",
+    "Splash2.dc.html",
+    "Splash3.dc.html",
+    "Onboard1.dc.html",
+    "Onboard2.dc.html",
+    "Onboard3.dc.html",
+    "AuthPhone.dc.html",
+    "AuthOtp.dc.html",
+    "Main.dc.html",
+    "OrderRequest.dc.html",
+    "JobOffer.dc.html",
+    "ActiveDelivery.dc.html",
+    "Chat.dc.html",
+    "Handover.dc.html",
+    "Earnings.dc.html",
+    "Performance.dc.html",
+    "Payout.dc.html",
+    "PayoutAccount.dc.html",
+    "Profile.dc.html",
+    "Help.dc.html",
+    "ReportProblem.dc.html",
+    "Brand.dc.html",
+    "MainDark.dc.html",
+    "OrderRequestDark.dc.html",
+    "JobOfferDark.dc.html",
+    "ActiveDeliveryDark.dc.html",
+    "ChatDark.dc.html",
+    "HandoverDark.dc.html",
+    "EarningsDark.dc.html",
+    "PerformanceDark.dc.html",
+    "PayoutDark.dc.html",
+    "PayoutAccountDark.dc.html",
+    "ProfileDark.dc.html",
+    "HelpDark.dc.html",
+    "ReportProblemDark.dc.html",
+    "HubRiders.dc.html",
+    "HubRides.dc.html",
+    "HubRiderDetail.dc.html",
+    "HubDeliverySettings.dc.html",
+    "ShopTrack.dc.html",
+    "ShopCode.dc.html",
+    "ShopRate.dc.html",
+    "AdminDelivery.dc.html",
+    "AdminRiders.dc.html",
+    "AdminDispatch.dc.html",
+    "AdminRiderPayouts.dc.html",
+    "AdminMonitoring.dc.html",
+    "AdminHeatmap.dc.html",
+    "AdminExport.dc.html",
+    "AdminRiderActions.dc.html",
+    "AdminNotifyCustomer.dc.html",
+    "AdminReassign.dc.html",
+    "AdminOfferCascade.dc.html",
+    "AdminPauseDispatch.dc.html",
+    "SomethingWrong.dc.html",
+    "SomethingWrongDark.dc.html",
+    "HubAddRider.dc.html",
+    "AdminAddRider.dc.html"
+  ],
+  "pages": [],
+  "title": "AYP RIDE \u2014 rider app prototype",
+  "v": 3
+}

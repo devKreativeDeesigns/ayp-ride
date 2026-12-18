@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP Rider — live delivery · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0F1A; color: #EAF0F8; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="position: relative; height: 300px; background: #16202F; flex-shrink: 0">
+    <svg width="390" height="300" viewBox="0 0 390 300" role="img" aria-label="Map of the route from Ridge Pharmacy to East Legon with the rider's current position">
+      <rect x="0" y="0" width="390" height="300" fill="#16202F"></rect>
+      <g stroke="#FFFFFF" stroke-width="20" stroke-linecap="square">
+        <path d="M-10 70 H400"></path>
+        <path d="M-10 190 H400"></path>
+        <path d="M80 -10 V310"></path>
+        <path d="M250 -10 V310"></path>
+      </g>
+      <g stroke="#FFFFFF" stroke-width="9">
+        <path d="M-10 130 H400"></path>
+        <path d="M-10 250 H400"></path>
+        <path d="M165 -10 V310"></path>
+        <path d="M330 -10 V310"></path>
+      </g>
+      <g fill="#1E2A3C">
+        <rect x="95" y="85" width="55" height="30" rx="3"></rect>
+        <rect x="180" y="85" width="55" height="30" rx="3"></rect>
+        <rect x="95" y="145" width="55" height="30" rx="3"></rect>
+        <rect x="265" y="145" width="50" height="30" rx="3"></rect>
+        <rect x="265" y="205" width="50" height="30" rx="3"></rect>
+      </g>
+      <path d="M60 240 L60 190 L165 190 L165 130 L250 130 L250 70 L340 70" fill="none" stroke="#B9D4F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M60 240 L60 190 L165 190 L165 130" fill="none" stroke="#0087F8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M165 130 L250 130 L250 70 L340 70" fill="none" stroke="#0087F8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 9" opacity="0.65"></path>
+      <circle cx="60" cy="240" r="13" fill="#16202F" stroke="#00AFF0" stroke-width="3"></circle>
+      <path d="M55 240 h10 M60 235 v10" stroke="#00AFF0" stroke-width="2.4" stroke-linecap="round"></path>
+      <circle cx="340" cy="70" r="15" fill="#16202F" stroke="#0087F8" stroke-width="3"></circle>
+      <path d="M333 71 l7-6 7 6 v8 h-14 z" fill="none" stroke="#0087F8" stroke-width="2.2" stroke-linejoin="round"></path>
+      <circle cx="165" cy="130" r="22" fill="#0087F8" opacity="0.14"></circle>
+      <circle cx="165" cy="130" r="13" fill="#0087F8"></circle>
+      <path d="M160 132 h4 l2-4 h3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"></path>
+      <circle cx="165" cy="130" r="4.5" fill="#FFFFFF" opacity="0.25"></circle>
+    </svg>
+
+    <a href="MainDark.dc.html" aria-label="Back to home" style="position: absolute; top: 16px; left: 16px; width: 38px; height: 38px; border-radius: 13px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; justify-content: center">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#EAF0F8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+
+    <div style="position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 12px; background: #121B2B; border: 1px solid #22304A; font-size: 11px; font-weight: 600">
+        <span style="width: 7px; height: 7px; border-radius: 4px; background: #0087F8"></span>
+        GPS live · 10s
+      </span>
+      <button type="button" aria-label="Recenter map" style="width: 38px; height: 38px; border-radius: 13px; background: #121B2B; border: 1px solid #22304A; display: flex; align-items: center; justify-content: center">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#EAF0F8" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>
+      </button>
+    </div>
+
+    <div style="position: absolute; bottom: 14px; left: 16px; display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border-radius: 14px; background: #121B2B; border: 1px solid #22304A">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB84D" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 16h3l2-5h7l2 5h2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+      <span style="font-size: 12px; font-weight: 600">2.6 km left</span>
+      <span style="width: 1px; height: 14px; background: #22304A"></span>
+      <span style="font-size: 12px; color: #40464F">Boundary Rd in 400 m</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; box-sizing: border-box; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 12px; background: #1A2437; border-top: 1px solid #E2E6EC; border-radius: 22px 22px 0 0; margin-top: -18px; position: relative">
+
+    <div style="width: 38px; height: 4px; border-radius: 2px; background: #22304A; align-self: center"></div>
+
+    <div style="display: flex; align-items: center; gap: 6px">
+      <sc-for list="{{steps}}" as="step" hint-placeholder-count="4">
+        <div style="flex-grow: 1">
+          <div style="height: 4px; border-radius: 2px; background: {{step.fill}}"></div>
+          <div style="font-size: 9px; letter-spacing: 0.3px; color: {{step.color}}; margin-top: 6px; font-weight: 600">{{step.label}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; align-items: flex-end; justify-content: space-between">
+      <div>
+        <div style="font-size: 10px; color: #6F7F99; letter-spacing: 0.4px">ARRIVING</div>
+        <div style="font-family: Montserrat, sans-serif; font-size: 27px; font-weight: 600; letter-spacing: -0.5px; margin-top: 2px">{{etaClock}}</div>
+      </div>
+      <div style="text-align: right">
+        <div style="font-size: 11px; color: #8D9BB5">Promised 4:28 PM</div>
+        <div style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 9px; background: {{delayBg}}; border: 1px solid {{delayLine}}; font-size: 11px; font-weight: 600; color: {{delayText}}; margin-top: 5px">{{delayLabel}}</div>
+      </div>
+    </div>
+
+    <div style="box-sizing: border-box; padding: 14px; border-radius: 18px; background: #121B2B; border: 1px solid #22304A">
+      <div style="display: flex; align-items: center; gap: 11px">
+        <div style="width: 40px; height: 40px; border-radius: 20px; background: #1A2437; border: 1px solid #D7DBE2; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-size: 14px; font-weight: 600; color: #00AFF0">AO</div>
+        <div style="flex-grow: 1; min-width: 0">
+          <div style="font-size: 15px; font-weight: 600">Ama Owusu</div>
+          <div style="font-size: 12px; color: {{phoneColor}}; margin-top: 2px; letter-spacing: 0.2px">{{phoneValue}}</div>
+        </div>
+        <button type="button" onClick="{{callNow}}" aria-label="Call the customer" style="width: 42px; height: 42px; border-radius: 14px; background: #13263C; border: 1px solid #2A3C66; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5BC8FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1 16 16 0 0 1-15-15 1 1 0 0 1 1-1"></path></svg>
+        </button>
+        <a href="ChatDark.dc.html" aria-label="Message the customer" style="box-sizing: border-box; position: relative; width: 42px; height: 42px; border-radius: 14px; background: #06243A; border: 1px solid #0B4D6B; display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00AFF0" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"></path></svg>
+          <span style="position: absolute; top: -3px; right: -3px; min-width: 16px; height: 16px; border-radius: 8px; background: #FFB84D; color: #2E2413; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+        </a>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: flex-start; padding: 10px 11px; border-radius: 13px; background: #16202F; border: 1px solid #E2E6EC; margin-top: 12px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFB84D" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg>
+        <span style="font-size: 12px; color: #2A3240; line-height: 1.45">“Blue gate opposite the water tank. Call me, the bell is broken.” · Hand to customer</span>
+      </div>
+    </div>
+
+    <div style="flex-grow: 1"></div>
+
+    <sc-if value="{{showAdvance}}" hint-placeholder-val="{{true}}">
+      <button type="button" onClick="{{advance}}" style="min-height: 56px; border-radius: 17px; background: #0087F8; border: none; color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h13"></path><path d="M12 5l7 7-7 7"></path></svg>
+        {{advanceLabel}}
+      </button>
+    </sc-if>
+
+    <sc-if value="{{showHandover}}" hint-placeholder-val="{{false}}">
+      <a href="HandoverDark.dc.html" style="box-sizing: border-box; min-height: 56px; border-radius: 17px; background: #0087F8; color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+        Enter handover code
+      </a>
+    </sc-if>
+
+    <div style="display: flex; gap: 9px">
+      <a href="ReportProblemDark.dc.html" style="box-sizing: border-box; flex-grow: 1; min-height: 46px; border-radius: 14px; background: #2E1518; border: 1px solid #5A2630; color: #FF9B9B; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF9B9B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17h.01"></path></svg>Report a problem</a>
+      <button type="button" onClick="{{rewind}}" style="width: 120px; min-height: 46px; border-radius: 14px; background: #121B2B; border: 1px solid #22304A; color: #40464F; font-size: 13px; font-weight: 600">Step back</button>
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0087F8","options":["#0087F8","#00AFF0","#FFB84D","#EFA2FF"]},"delayed":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { phase: 2, phoneShown: false };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#0087F8';
+    const delayed = this.props.delayed ?? true;
+    const phase = this.state.phase;
+    const names = ['ACCEPTED', 'PICKED UP', 'EN ROUTE', 'ARRIVED'];
+    const steps = names.map((label, i) => ({
+      label: label,
+      fill: i < phase ? accent : (i === phase ? '#FFB84D' : '#22304A'),
+      color: i <= phase ? '#2A3240' : '#6F7F99'
+    }));
+    const labels = ['Mark picked up', 'Start the ride', 'I have arrived', ''];
+    return {
+      steps: steps,
+      etaClock: delayed ? '4:41 PM' : '4:26 PM',
+      delayLabel: delayed ? '13 min late · traffic' : 'On time',
+      delayBg: delayed ? '#2E2413' : '#13263C',
+      delayLine: delayed ? '#5A4420' : '#2A3C66',
+      delayText: delayed ? '#FFB84D' : accent,
+      phoneValue: this.state.phoneShown ? '+233 24 118 4402' : '+233 24 ••• ••02 · tap to call',
+      phoneColor: this.state.phoneShown ? '#0087F8' : '#8D9BB5',
+      callNow: () => this.setState({ phoneShown: !this.state.phoneShown }),
+      showAdvance: phase < 3,
+      showHandover: phase >= 3,
+      advanceLabel: labels[phase] || '',
+      advance: () => this.setState({ phase: Math.min(3, phase + 1) }),
+      rewind: () => this.setState({ phase: Math.max(0, phase - 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

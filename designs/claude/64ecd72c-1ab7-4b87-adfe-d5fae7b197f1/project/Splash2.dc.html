@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — splash 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;padding:0}
+@keyframes ayp-spin{to{transform:rotate(360deg)}}
+@keyframes ayp-halo{0%{transform:scale(.7);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+@keyframes ayp-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ayp-pop{0%{opacity:0;transform:scale(.62)}62%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes ayp-bar{from{width:0}to{width:100%}}
+@keyframes ayp-draw{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}
+@keyframes ayp-orbit{to{transform:rotate(360deg)}}
+@keyframes ayp-blink{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(152deg, #00AFF0 0%, #6F4BE6 54%, #DE55FA 100%); color: #FFFFFF; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+    <g stroke="#FFFFFF" fill="none" opacity="0.16" stroke-width="1.6">
+      <path d="M0 120 H390"></path>
+      <path d="M0 300 H390"></path>
+      <path d="M0 560 H390"></path>
+      <path d="M0 740 H390"></path>
+      <path d="M90 0 V844"></path>
+      <path d="M250 0 V844"></path>
+      <path d="M330 0 V844"></path>
+    </g>
+    <g fill="#FFFFFF" opacity="0.1">
+      <rect x="100" y="130" width="140" height="160" rx="10"></rect>
+      <rect x="260" y="310" width="62" height="240" rx="10"></rect>
+      <rect x="0" y="570" width="80" height="160" rx="10"></rect>
+    </g>
+    <g fill="#FFFFFF">
+      <circle cx="90" cy="300" r="4" opacity="0.6" style="animation: ayp-blink 2.6s ease-in-out infinite"></circle>
+      <circle cx="330" cy="560" r="4" opacity="0.6" style="animation: ayp-blink 2.6s ease-in-out 0.9s infinite"></circle>
+      <circle cx="250" cy="120" r="4" opacity="0.6" style="animation: ayp-blink 2.6s ease-in-out 1.7s infinite"></circle>
+    </g>
+  </svg>
+
+  <div style="position: relative; flex-grow: 1; box-sizing: border-box; padding: 20px 24px 26px; display: flex; flex-direction: column">
+
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 2.4px; color: rgba(255,255,255,0.8)">02 / 03</span>
+      <a href="Onboard1.dc.html" style="padding: 9px 15px; border-radius: 13px; background: rgba(255,255,255,0.18); font-size: 13px; font-weight: 700">Skip intro</a>
+    </div>
+
+    <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+
+      <button type="button" onClick="{{next}}" aria-label="{{legAria}}" style="position: relative; width: 268px; height: 268px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+
+        <svg width="268" height="268" viewBox="0 0 268 268" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+          <circle cx="134" cy="134" r="124" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="3 9"></circle>
+          <circle cx="134" cy="134" r="124" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="520" stroke-dashoffset="520" transform="rotate(-90 134 134)" style="animation: {{draw}}"></circle>
+          <g style="transform-origin: 134px 134px; animation: ayp-orbit 14s linear infinite">
+            <circle cx="134" cy="10" r="7" fill="#FFFFFF"></circle>
+          </g>
+        </svg>
+
+        <span style="position: absolute; top: 34px; left: 34px; right: 34px; bottom: 34px; border-radius: 100px; border: 2px solid rgba(255,255,255,0.45); animation: ayp-halo 3.4s ease-out infinite"></span>
+
+        <svg width="182" height="182" viewBox="0 0 130 130" role="img" aria-label="AYP RIDE" style="position: relative; filter: drop-shadow(0 12px 26px rgba(60,10,90,0.35)); animation: ayp-pop 0.8s cubic-bezier(.2,.9,.3,1.2) both">
+          <circle cx="65" cy="65" r="56" fill="rgba(255,255,255,0.12)"></circle>
+          <g style="transform-origin: 65px 65px; animation: {{spin}}">
+            <circle cx="65" cy="65" r="48" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-dasharray="10.2 8" stroke-linecap="butt"></circle>
+          </g>
+          <circle cx="65" cy="65" r="36" fill="#FFFFFF" opacity="0.18"></circle>
+          <g transform="translate(65 65) rotate(-34) scale(1.3)">
+            <path d="M-13 0 L-13 -17 A 13 13 0 0 1 13 -17 L 13 0 Z" fill="#DE55FA" stroke="#FFFFFF" stroke-width="2.6"></path>
+            <path d="M-13 0 L-13 17 A 13 13 0 0 0 13 17 L 13 0 Z" fill="#00AFF0" stroke="#FFFFFF" stroke-width="2.6"></path>
+          </g>
+          <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.85">
+            <path d="M2 48 H22"></path>
+            <path d="M-4 65 H14"></path>
+            <path d="M2 82 H22"></path>
+          </g>
+        </svg>
+      </button>
+
+      <div style="text-align: center; animation: ayp-rise 0.7s ease-out 0.25s both">
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -1.1px; line-height: 1.1">Every order<br>gets a rider</h1>
+        <div style="font-size: 13.5px; color: #FFE8FD; line-height: 1.55; margin-top: 11px">Pharmacies hand the bag over, you carry it the last mile, the customer watches you move.</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; padding: 11px 15px; border-radius: 17px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.34); animation: ayp-rise 0.7s ease-out 0.45s both">
+        <span style="width: 9px; height: 9px; border-radius: 5px; background: {{legDot}}; display: block; flex-shrink: 0"></span>
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.3px">{{legLabel}}</span>
+        <span style="font-size: 11px; color: #FFE8FD">{{legHint}}</span>
+      </div>
+
+    </div>
+
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; animation: ayp-rise 0.7s ease-out 0.6s both">
+
+      <div style="display: flex; gap: 7px">
+        <a href="Splash.dc.html" aria-label="First splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); display: block"></a>
+        <span style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); overflow: hidden; display: block">
+          <span style="display: block; height: 4px; border-radius: 3px; background: #FFFFFF; animation: ayp-bar 2.6s linear both"></span>
+        </span>
+        <a href="Splash3.dc.html" aria-label="Third splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); display: block"></a>
+      </div>
+
+      <a href="Splash3.dc.html" style="box-sizing: border-box; min-height: 58px; border-radius: 19px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.44); display: flex; align-items: center; gap: 12px; padding: 0 8px 0 18px">
+        <span style="flex-grow: 1; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700">Next</span>
+        <span style="width: 42px; height: 42px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A2BBE" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h12"></path><path d="M12 5l7 7-7 7"></path></svg>
+        </span>
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { leg: 0 };
+  }
+
+  renderVals() {
+    const leg = this.state.leg;
+    const steps = [
+      { label: 'At the counter', hint: 'tap the wheel', dot: '#FFE08A' },
+      { label: 'Order picked up', hint: 'RID-2026-00042', dot: '#8FE0FF' },
+      { label: 'On the way', hint: '4.2 km · 12 min', dot: '#FFFFFF' },
+      { label: 'Handed over', hint: 'code confirmed', dot: '#B8FFD9' },
+    ];
+    const step = steps[leg % 4];
+
+    return {
+      spin: 'ayp-spin ' + (leg === 0 ? '7s' : '2.2s') + ' linear infinite',
+      draw: 'ayp-draw ' + (1.6 + 0.01 * leg) + 's ease-in-out both',
+      legLabel: step.label,
+      legHint: step.hint,
+      legDot: step.dot,
+      legAria: 'Advance the delivery: ' + step.label,
+      next: () => this.setState({ leg: leg + 1 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

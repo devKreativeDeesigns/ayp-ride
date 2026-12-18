@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — splash 3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;padding:0}
+@keyframes ayp-spin{to{transform:rotate(360deg)}}
+@keyframes ayp-halo{0%{transform:scale(.72);opacity:.4}100%{transform:scale(1.5);opacity:0}}
+@keyframes ayp-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ayp-pop{0%{opacity:0;transform:scale(.62)}62%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@keyframes ayp-bar{from{width:0}to{width:100%}}
+@keyframes ayp-count{0%{transform:translateY(14px) scale(.9);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes ayp-coin{0%{transform:translateY(-26px) scale(.7);opacity:0}70%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes ayp-grow{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(178deg, #6DD3F2 0%, #7B638B 50%, #1C3FFD 100%); color: #FFFFFF; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+    <g fill="#FFFFFF" opacity="0.12">
+      <circle cx="60" cy="110" r="78"></circle>
+      <circle cx="348" cy="470" r="58"></circle>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="2.2" fill="none" opacity="0.2" stroke-linecap="round">
+      <path d="M-30 764 C 90 764 120 630 230 630 S 350 500 430 500"></path>
+    </g>
+    <g transform="translate(0 700)" fill="#FFFFFF" opacity="0.18" style="transform-origin: 0 844px">
+      <rect x="26" y="60" width="26" height="60" rx="6" style="transform-origin: 39px 120px; animation: ayp-grow 1.1s ease-out 0.1s both"></rect>
+      <rect x="66" y="34" width="26" height="86" rx="6" style="transform-origin: 79px 120px; animation: ayp-grow 1.1s ease-out 0.22s both"></rect>
+      <rect x="106" y="50" width="26" height="70" rx="6" style="transform-origin: 119px 120px; animation: ayp-grow 1.1s ease-out 0.34s both"></rect>
+      <rect x="146" y="14" width="26" height="106" rx="6" style="transform-origin: 159px 120px; animation: ayp-grow 1.1s ease-out 0.46s both"></rect>
+    </g>
+  </svg>
+
+  <div style="position: relative; flex-grow: 1; box-sizing: border-box; padding: 20px 24px 26px; display: flex; flex-direction: column">
+
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 2.4px; color: rgba(255,255,255,0.8)">03 / 03</span>
+      <a href="Onboard1.dc.html" style="padding: 9px 15px; border-radius: 13px; background: rgba(255,255,255,0.18); font-size: 13px; font-weight: 700">Skip intro</a>
+    </div>
+
+    <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+
+      <button type="button" onClick="{{drop}}" aria-label="Add a delivery to today's total" style="position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <span style="position: absolute; top: 14px; left: 14px; right: 14px; bottom: 14px; border-radius: 110px; border: 2px solid rgba(255,255,255,0.42); animation: ayp-halo 3.6s ease-out infinite"></span>
+
+        <svg width="188" height="188" viewBox="0 0 130 130" role="img" aria-label="AYP RIDE" style="position: relative; filter: drop-shadow(0 12px 26px rgba(10,30,90,0.4)); animation: ayp-pop 0.8s cubic-bezier(.2,.9,.3,1.2) both">
+          <circle cx="65" cy="65" r="56" fill="rgba(255,255,255,0.12)"></circle>
+          <g style="transform-origin: 65px 65px; animation: {{spin}}">
+            <circle cx="65" cy="65" r="48" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-dasharray="10.2 8" stroke-linecap="butt"></circle>
+          </g>
+          <circle cx="65" cy="65" r="36" fill="#FFFFFF" opacity="0.18"></circle>
+          <g transform="translate(65 65) rotate(-34) scale(1.3)">
+            <path d="M-13 0 L-13 -17 A 13 13 0 0 1 13 -17 L 13 0 Z" fill="#DE55FA" stroke="#FFFFFF" stroke-width="2.6"></path>
+            <path d="M-13 0 L-13 17 A 13 13 0 0 0 13 17 L 13 0 Z" fill="#00AFF0" stroke="#FFFFFF" stroke-width="2.6"></path>
+          </g>
+          <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.85">
+            <path d="M2 48 H22"></path>
+            <path d="M-4 65 H14"></path>
+            <path d="M2 82 H22"></path>
+          </g>
+        </svg>
+
+        <span style="position: absolute; top: 4px; right: 2px; width: 54px; height: 54px; border-radius: 27px; background: #FFD166; color: #4A2E00; font-family: Montserrat, sans-serif; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(10,30,90,0.3); animation: {{coin}}">₵</span>
+      </button>
+
+      <div style="text-align: center; animation: ayp-rise 0.7s ease-out 0.25s both">
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 36px; font-weight: 800; letter-spacing: -1.1px; line-height: 1.1">Paid for<br>every drop</h1>
+        <div style="font-size: 13.5px; color: #E9F4FF; line-height: 1.55; margin-top: 11px">Fee and tip shown before you accept. Cash out to mobile money or your bank whenever you like.</div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 14px; padding: 13px 17px; border-radius: 19px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.34); animation: ayp-rise 0.7s ease-out 0.45s both">
+        <span style="text-align: left">
+          <span style="display: block; font-size: 10px; letter-spacing: 1.2px; color: #E9F4FF">TODAY'S NET</span>
+          <span style="display: block; font-family: Montserrat, sans-serif; font-size: 25px; font-weight: 800; letter-spacing: -0.6px; animation: {{tally}}">GH₵ {{total}}</span>
+        </span>
+        <span style="width: 1px; height: 36px; background: rgba(255,255,255,0.35); display: block"></span>
+        <span style="text-align: left">
+          <span style="display: block; font-size: 10px; letter-spacing: 1.2px; color: #E9F4FF">DROPS</span>
+          <span style="display: block; font-family: Montserrat, sans-serif; font-size: 25px; font-weight: 800">{{drops}}</span>
+        </span>
+      </div>
+
+      <span style="font-size: 11px; color: #E9F4FF; letter-spacing: 0.3px">{{tapHint}}</span>
+
+    </div>
+
+    <div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; animation: ayp-rise 0.7s ease-out 0.6s both">
+
+      <div style="display: flex; gap: 7px">
+        <a href="Splash.dc.html" aria-label="First splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); display: block"></a>
+        <a href="Splash2.dc.html" aria-label="Second splash screen" style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); display: block"></a>
+        <span style="flex-grow: 1; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.35); overflow: hidden; display: block">
+          <span style="display: block; height: 4px; border-radius: 3px; background: #FFFFFF; animation: ayp-bar 2.6s linear both"></span>
+        </span>
+      </div>
+
+      <a href="Onboard1.dc.html" style="box-sizing: border-box; min-height: 60px; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 18px; box-shadow: 0 10px 24px rgba(10,30,90,0.26)">
+        <span style="flex-grow: 1; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; color: #1C3FFD">Show me how it works</span>
+        <span style="width: 44px; height: 44px; border-radius: 15px; background: #1C3FFD; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h12"></path><path d="M12 5l7 7-7 7"></path></svg>
+        </span>
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { drops: 0 };
+  }
+
+  renderVals() {
+    const drops = this.state.drops;
+    const fares = [14.5, 11.2, 17.8, 9.6, 21.4];
+    let total = 0;
+    for (let i = 0; i < drops; i++) {
+      total += fares[i % fares.length];
+    }
+
+    return {
+      spin: 'ayp-spin ' + (drops === 0 ? '7.5s' : '1.9s') + ' linear infinite',
+      coin: drops === 0 ? 'none' : 'ayp-coin ' + (0.7 + 0.02 * (drops % 4)) + 's ease-out 1 both',
+      tally: drops === 0 ? 'none' : 'ayp-count ' + (0.45 + 0.02 * (drops % 4)) + 's ease-out 1 both',
+      total: total.toFixed(2),
+      drops: drops,
+      tapHint: drops === 0 ? 'Tap the wheel to add a delivery' : (drops >= 5 ? 'That is a decent shift' : 'Keep tapping'),
+      drop: () => this.setState({ drops: drops + 1 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

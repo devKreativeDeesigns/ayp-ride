@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# AYP RIDE
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The rider app for **AskyourpharmGH** deliveries. Expo + React Native +
+TypeScript.
 
-## Get started
+A rider signs in, goes online, receives delivery offers from pharmacies near
+them, carries the bag, hands it over against a code, and gets paid — with the
+fee broken down in full at every step.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env     # point it at the backend — see the comments in it
+npm start                # Metro on :8040, then press i or a
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The backend is a separate Django REST project. `.env` carries both hosts and
+the app picks between them at runtime: a dev bundle takes
+`EXPO_PUBLIC_API_BASE_URL_DEV`, a release takes `EXPO_PUBLIC_API_BASE_URL_PROD`,
+and `EXPO_PUBLIC_API_BASE_URL` overrides both. On a physical device `localhost`
+is the device itself, so use a LAN IP, a tunnel, or `adb reverse`; on the
+Android emulator a loopback URL is rewritten to `10.0.2.2` for you.
 
-### Other setup steps
+Metro reads `.env` once, at start — after editing it, restart with
+`npm run start:clear`. The Google Maps keys in it are native config and need a
+rebuild (`npm run ios` / `npm run android`), not a Metro restart.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Where things are
 
-## Learn more
+```
+src/
+  app/            expo-router routes — one per design board (see CLAUDE.md)
+  lib/            API modules, one per domain, plus the HTTP + shape layer
+  context/        the session
+  components/     the shared UI kit
+  theme/          design tokens, extracted from the boards
+designs/claude/   the 37 design boards this app is built from
+docs/             the delivery contract, shared with the other three surfaces
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Two things to read first
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- **`docs/rider-app-and-delivery-management.md`** — the shared contract.
+  Documents, the vehicle matrix, dispatch scope, offer routing, the fee rate
+  card, and how a rider actually gets paid (it is not one route — it is two).
+- **`CLAUDE.md`** — the conventions, the board-to-route map, and an honest build
+  queue of what is not finished.
 
-## Join the community
+## Status
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The foundation, the API layer and eighteen screens are built against the
+contract. The contract itself is **awaiting backend** — every endpoint is
+specified, none is implemented. The map, swipe gestures, push notifications and
+live chat are still to come; `CLAUDE.md` lists them.

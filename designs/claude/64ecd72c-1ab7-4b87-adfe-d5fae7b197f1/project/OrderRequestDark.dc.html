@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AYP RIDE — request received · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0087F8;text-decoration:none}a:hover{color:#1E70EB}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0F1A; color: #EAF0F8; font-family: 'Public Sans', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <sc-if value="{{isIncoming}}" hint-placeholder-val="{{true}}">
+    <div style="height: 844px; display: flex; flex-direction: column">
+
+      <div style="position: relative; height: 252px; flex-shrink: 0; background: linear-gradient(145deg, #0A2E8F 0%, #1C3FFD 55%, #0087F8 100%); border-radius: 0 0 30px 30px; overflow: hidden">
+        <svg width="390" height="252" viewBox="0 0 390 252" aria-hidden="true" style="position: absolute; top: 0; left: 0">
+          <g stroke="#FFFFFF" opacity="0.13" stroke-width="12" fill="none">
+            <path d="M-10 60 H400"></path>
+            <path d="M-10 170 H400"></path>
+            <path d="M90 -10 V262"></path>
+            <path d="M300 -10 V262"></path>
+          </g>
+          <g fill="#FFFFFF" opacity="0.07">
+            <circle cx="330" cy="40" r="74"></circle>
+            <circle cx="40" cy="220" r="52"></circle>
+          </g>
+        </svg>
+
+        <div style="position: relative; box-sizing: border-box; padding: 18px; height: 100%; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <a href="MainDark.dc.html" aria-label="Back to home" style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+            </a>
+            <h1 style="margin: 0; flex-grow: 1; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px">Request received</h1>
+            <span style="padding: 6px 10px; border-radius: 10px; background: #FFB020; font-size: 10px; font-weight: 800; color: #3D2600; letter-spacing: 0.4px; flex-shrink: 0">EXPRESS</span>
+          </div>
+
+          <div style="flex-grow: 1; display: flex; align-items: center; gap: 16px; margin-top: 6px">
+            <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="{{countdown}} seconds left to accept" style="flex-shrink: 0">
+              <circle cx="48" cy="48" r="44" fill="#FFFFFF" opacity="0.1"></circle>
+              <circle cx="48" cy="48" r="36" fill="none" stroke="#FFFFFF" stroke-width="7" opacity="0.25"></circle>
+              <circle cx="48" cy="48" r="36" fill="none" stroke="#8FE0FF" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{dashOn}} 227" transform="rotate(-90 48 48)"></circle>
+              <text x="48" y="47" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="27" font-weight="800" fill="#FFFFFF">{{countdown}}</text>
+              <text x="48" y="63" text-anchor="middle" font-family="Public Sans, sans-serif" font-size="9" fill="#CFE2FF">SECONDS</text>
+            </svg>
+            <div style="flex-grow: 1; min-width: 0">
+              <div style="font-size: 10px; color: #CFE2FF; letter-spacing: 0.5px">PLATFORM POOL · NEAREST RIDER</div>
+              <div style="display: flex; align-items: baseline; gap: 6px; margin-top: 5px">
+                <span style="font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; color: #8FE0FF">GH₵</span>
+                <span style="font-family: Montserrat, sans-serif; font-size: 42px; font-weight: 800; letter-spacing: -1.4px; line-height: 1; color: #FFFFFF">14.50</span>
+              </div>
+              <div style="font-size: 11px; color: #CFE2FF; margin-top: 5px">net after the 20% platform fee</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 7px">
+            <span style="flex-grow: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255,255,255,0.16); font-size: 12px; font-weight: 700; color: #FFFFFF">5.3 km total</span>
+            <span style="flex-grow: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255,255,255,0.16); font-size: 12px; font-weight: 700; color: #FFFFFF">~16 min</span>
+            <span style="flex-grow: 1; text-align: center; padding: 8px 4px; border-radius: 12px; background: rgba(255,255,255,0.16); font-size: 12px; font-weight: 700; color: #FFFFFF">3 items</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex-grow: 1; box-sizing: border-box; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 11px">
+
+        <div style="box-sizing: border-box; padding: 14px; border-radius: 19px; background: #121B2B; border: 1px solid #22304A; display: flex; gap: 13px">
+          <div style="display: flex; flex-direction: column; align-items: center; padding-top: 4px">
+            <span style="width: 26px; height: 26px; border-radius: 13px; background: #E6F7FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00AFF0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 7v10"></path><path d="M7 12h10"></path></svg>
+            </span>
+            <span style="width: 2px; flex-grow: 1; min-height: 32px; background: #22304A; margin: 4px 0"></span>
+            <span style="width: 26px; height: 26px; border-radius: 13px; background: #2A1430; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EFA2FF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8H4z"></path></svg>
+            </span>
+          </div>
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 14px; font-weight: 700">Ridge Pharmacy, Osu</span>
+              <span style="font-size: 11px; font-weight: 700; color: #00AFF0; flex-shrink: 0">1.1 km</span>
+            </div>
+            <div style="font-size: 11px; color: #8D9BB5; margin-top: 3px">Counter 2 · bag sealed and ready · ask for order 10492</div>
+            <div style="height: 16px"></div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+              <span style="font-size: 14px; font-weight: 700">14 Boundary Rd, East Legon</span>
+              <span style="font-size: 11px; font-weight: 700; color: #EFA2FF; flex-shrink: 0">4.2 km</span>
+            </div>
+            <div style="font-size: 11px; color: #8D9BB5; margin-top: 3px">Ama O. · hand to customer · code at the door</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 17px; background: #121B2B; border: 1px solid #22304A">
+          <span style="width: 36px; height: 36px; border-radius: 12px; background: #13263C; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5BC8FF" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14l-1 13H6z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+          </span>
+          <span style="flex-grow: 1; min-width: 0">
+            <span style="display: block; font-size: 13px; font-weight: 700">1 small bag · 0.8 kg</span>
+            <span style="display: block; font-size: 11px; color: #8D9BB5; margin-top: 2px">Keep upright · no refrigeration</span>
+          </span>
+          <span style="padding: 5px 9px; border-radius: 9px; background: #102B22; font-size: 10px; font-weight: 800; color: #2FD27E; flex-shrink: 0">PAID</span>
+        </div>
+
+        <div style="display: flex; gap: 9px; align-items: flex-start; padding: 11px 13px; border-radius: 15px; background: #13203C; border: 1px solid #2A3C66">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8FB4FF" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M4 12h12"></path><path d="M12 6l6 6-6 6"></path></svg>
+          <span style="font-size: 11px; color: #AFC8FF; line-height: 1.45"><strong>How to accept:</strong> drag the green bar to the right. No answer in {{countdown}}s and the request moves to the next rider — that does not count as a decline.</span>
+        </div>
+
+        <div style="flex-grow: 1"></div>
+
+        <button type="button" onClick="{{accept}}" style="box-sizing: border-box; width: 100%; height: 66px; border-radius: 21px; border: none; background: linear-gradient(135deg, #0E8A47 0%, #0087F8 100%); padding: 5px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 22px rgba(14,138,71,0.28)">
+          <span style="width: 56px; height: 56px; border-radius: 17px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#2FD27E" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+          </span>
+          <span style="flex-grow: 1; text-align: left; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; color: #FFFFFF">Swipe to accept</span>
+          <span style="display: flex; gap: 3px; padding-right: 15px">
+            <svg width="10" height="17" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.4" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="10" height="17" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.7" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+            <svg width="10" height="17" viewBox="0 0 9 16" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><path d="M2 2l5 6-5 6"></path></svg>
+          </span>
+        </button>
+
+        <button type="button" onClick="{{decline}}" style="min-height: 48px; border-radius: 16px; background: #121B2B; border: 1.5px solid #22304A; color: #8D9BB5; font-size: 13px; font-weight: 700">Decline this request</button>
+
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isAccepted}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+
+      <div style="box-sizing: border-box; padding: 26px 20px; border-radius: 26px; background: linear-gradient(145deg, #0E8A47 0%, #0087F8 100%); color: #FFFFFF; text-align: center; box-shadow: 0 10px 26px rgba(0,135,248,0.22)">
+        <div style="width: 74px; height: 74px; border-radius: 37px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; margin: 0 auto">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="font-family: Montserrat, sans-serif; font-size: 24px; font-weight: 800; margin-top: 14px; letter-spacing: -0.4px">It's yours</div>
+        <div style="font-size: 13px; color: #E4F3FF; line-height: 1.5; margin-top: 6px">DLV-2026-000124 · GH₵ 14.50 net. Head to Ridge Pharmacy, counter 2.</div>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 16px; border-radius: 20px; background: #121B2B; border: 1px solid #22304A">
+        <div style="font-size: 11px; color: #8D9BB5; letter-spacing: 0.4px; margin-bottom: 12px">BEFORE YOU LEAVE THE COUNTER</div>
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+          <button type="button" onClick="{{c.toggle}}" style="box-sizing: border-box; width: 100%; text-align: left; background: none; border: none; padding: 0; display: flex; align-items: center; gap: 11px; margin-bottom: 12px">
+            <span style="width: 24px; height: 24px; border-radius: 8px; background: {{c.bg}}; border: 1.5px solid {{c.line}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{c.tick}}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4 10-10"></path></svg>
+            </span>
+            <span style="flex-grow: 1; font-size: 13px; font-weight: 600; color: {{c.text}}">{{c.label}}</span>
+          </button>
+        </sc-for>
+        <div style="font-size: 11px; color: #8D9BB5; line-height: 1.45; padding-top: 2px">The pharmacist scans your rider code at the counter. Only then does the order leave the shop.</div>
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <div style="flex-grow: 1; box-sizing: border-box; padding: 13px; border-radius: 17px; background: #121B2B; border: 1px solid #22304A">
+          <div style="font-size: 10px; color: #8D9BB5; letter-spacing: 0.4px">PICKUP BY</div>
+          <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800; margin-top: 3px">4:12 PM</div>
+        </div>
+        <div style="flex-grow: 1; box-sizing: border-box; padding: 13px; border-radius: 17px; background: #121B2B; border: 1px solid #22304A">
+          <div style="font-size: 10px; color: #8D9BB5; letter-spacing: 0.4px">PROMISED DROP</div>
+          <div style="font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800; margin-top: 3px">4:28 PM</div>
+        </div>
+      </div>
+
+      <div style="flex-grow: 1"></div>
+
+      <a href="MainDark.dc.html" style="box-sizing: border-box; min-height: 58px; border-radius: 18px; background: linear-gradient(135deg, #0087F8 0%, #1C3FFD 100%); color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>
+        Navigate to pickup
+      </a>
+      <button type="button" onClick="{{reset}}" style="background: none; border: none; color: #8D9BB5; font-size: 12px; text-decoration: underline; padding: 4px">Show the request again</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDeclined}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 18px; display: flex; flex-direction: column; gap: 13px">
+      <div style="display: flex; align-items: center; gap: 11px; padding-top: 4px">
+        <a href="MainDark.dc.html" aria-label="Back to home" style="width: 36px; height: 36px; border-radius: 12px; background: #1A2437; display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#EAF0F8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </a>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 19px; font-weight: 800">Why are you declining?</h1>
+      </div>
+      <div style="font-size: 12px; color: #8D9BB5; line-height: 1.5">Honest answers tune the pool. Declines never cut your pay — three in a row only pauses offers for 10 minutes.</div>
+      <sc-for list="{{reasons}}" as="r" hint-placeholder-count="5">
+        <button type="button" onClick="{{r.pick}}" style="box-sizing: border-box; width: 100%; min-height: 54px; text-align: left; padding: 14px 15px; border-radius: 16px; background: {{r.bg}}; border: 1.5px solid {{r.line}}; color: #EAF0F8; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 12px">
+          <span style="width: 34px; height: 34px; border-radius: 11px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{r.tint}}" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+          </span>
+          <span style="flex-grow: 1">{{r.label}}</span>
+          <span style="width: 18px; height: 18px; border-radius: 10px; border: 1.5px solid {{r.dotLine}}; background: {{r.dotFill}}; flex-shrink: 0"></span>
+        </button>
+      </sc-for>
+      <div style="flex-grow: 1"></div>
+      <a href="MainDark.dc.html" style="box-sizing: border-box; min-height: 56px; border-radius: 18px; background: #0087F8; color: #FFFFFF; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Send and keep listening</a>
+      <button type="button" onClick="{{reset}}" style="min-height: 48px; border-radius: 16px; background: #1A2437; border: none; color: #8D9BB5; font-size: 13px; font-weight: 700">Take the request after all</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'incoming', countdown: 18, reason: null, checks: [true, false, false] };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.screen !== 'incoming') return;
+      this.setState((s) => ({ countdown: s.countdown > 1 ? s.countdown - 1 : 18 }));
+    }, 1000);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+  }
+  renderVals() {
+    const screen = this.state.screen;
+    const labels = ['Bag seal and order 10492 match', 'Pharmacist scanned my rider code', 'Fragile items packed upright'];
+    const checks = labels.map((label, i) => {
+      const on = this.state.checks[i];
+      return {
+        label: label,
+        bg: on ? '#2FD27E' : '#121B2B',
+        line: on ? '#2FD27E' : '#2A3850',
+        tick: on ? '#FFFFFF' : '#FFFFFF',
+        text: on ? '#EAF0F8' : '#8D9BB5',
+        toggle: () => {
+          const next = this.state.checks.slice();
+          next[i] = !next[i];
+          this.setState({ checks: next });
+        }
+      };
+    });
+    const reasonData = [
+      { label: 'Too far from me', tint: '#5BC8FF', icon: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0 M12 10h.01' },
+      { label: 'Already carrying an order', tint: '#EFA2FF', icon: 'M5 7h14l-1 13H6z M9 7V5a3 3 0 0 1 6 0v2' },
+      { label: 'Vehicle problem', tint: '#B01226', icon: 'M5 17h2l2-5h7l2 5h2 M7 19a2 2 0 1 0 0-4 M17 19a2 2 0 1 0 0-4' },
+      { label: 'Taking a break', tint: '#FFB84D', icon: 'M6 8h10v6a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z M16 10h2a2 2 0 0 1 0 4h-2' },
+      { label: 'Pay is too low for the distance', tint: '#00AFF0', icon: 'M12 3v18 M8 7h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7' }
+    ];
+    const reasons = reasonData.map((r, i) => {
+      const on = this.state.reason === i;
+      return {
+        label: r.label,
+        tint: r.tint,
+        icon: r.icon,
+        bg: on ? '#13203C' : '#121B2B',
+        line: on ? '#0087F8' : '#22304A',
+        dotLine: on ? '#0087F8' : '#2A3850',
+        dotFill: on ? '#0087F8' : 'transparent',
+        pick: () => this.setState({ reason: i })
+      };
+    });
+    return {
+      isIncoming: screen === 'incoming',
+      isAccepted: screen === 'accepted',
+      isDeclined: screen === 'declined',
+      countdown: this.state.countdown,
+      dashOn: Math.round((this.state.countdown / 18) * 227),
+      checks: checks,
+      reasons: reasons,
+      accept: () => this.setState({ screen: 'accepted' }),
+      decline: () => this.setState({ screen: 'declined' }),
+      reset: () => this.setState({ screen: 'incoming', countdown: 18, reason: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
