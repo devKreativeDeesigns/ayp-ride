@@ -175,7 +175,7 @@ export default function PayoutAccountScreen() {
                   borderColor: active ? t.brand.blue : t.border,
                 }}
               >
-                <MetaLabel color={active ? "#FFFFFF" : t.muted}>
+                <MetaLabel color={active ? t.brand.onBrand : t.muted}>
                   {k.label.toUpperCase()}
                 </MetaLabel>
               </View>
@@ -205,7 +205,7 @@ export default function PayoutAccountScreen() {
                     borderColor: active ? t.brand.blue : t.border,
                   }}
                 >
-                  <MetaLabel color={active ? "#FFFFFF" : t.muted}>
+                  <MetaLabel color={active ? t.brand.onBrand : t.muted}>
                     {n.label.toUpperCase()}
                   </MetaLabel>
                 </View>

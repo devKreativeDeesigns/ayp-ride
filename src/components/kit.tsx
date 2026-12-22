@@ -221,7 +221,7 @@ export function PrimaryButton({
 }) {
   const t = useTheme();
   const bg = tone === "danger" ? t.bad : tone === "neutral" ? t.surfaceSunken : t.brand.blue;
-  const fg = tone === "neutral" ? t.ink : "#FFFFFF";
+  const fg = tone === "neutral" ? t.ink : t.brand.onBrand;
   const off = disabled || loading;
 
   return (

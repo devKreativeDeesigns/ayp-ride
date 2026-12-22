@@ -29,9 +29,33 @@ payment model. **Read it before building any screen.** Where it and a design
 board disagree, the contract wins — it carries decisions the boards could not
 express.
 
-Its status is **awaiting backend**: every endpoint in it is specified, not
-implemented. Wiring a screen to an endpoint that does not exist yet is expected;
-pretending the screen is finished is not.
+It used to say "awaiting backend". **That was stale.** The rider backend is
+built — `delivery/rider_views.py`, migrations through `delivery/0014`, 27
+endpoints implemented and tested — and this app has been rewired to them. The
+endpoint spec as built is **`docs/rider-app-backend-contract.md`**: read that
+one for field names, and never guess them. A `normalize*()` plucks by name off
+`unknown`, so a wrong name yields `undefined`, falls through to a default, and
+renders a confident GH₵ 0.00 with nothing flagged.
+
+**These docs are mirrored, not owned.** `rider-app-and-delivery-management.md`
+and `rider-app-backend-contract.md` exist in this repo *and* in
+`../ayp-frontend/askyourpharm-frontend/docs/`. They had drifted — this repo's
+copy was months behind and missing §11.1–§11.4 entirely. They are identical
+again. **Amend every copy in the same change**, or the surfaces drift apart
+exactly where they must not.
+
+`docs/competitive-teardown-and-feature-brief.md` is the companion: a teardown of
+VaMijo and Bolt in Accra, a gap review of all four surfaces, and the feature
+brief that follows. It is a **decision document, not contract**. Its §8
+amendments are now folded into the contract as §7.0, §10.1 and §§13–15, each
+marked *(amended, specified, not built)*. Three decisions in it are settled and
+should not be relitigated: **prepaid only** (no cash at the door), the
+**composable rate card** pipeline, and **branch-first-then-open-board** dispatch.
+
+Parts of the contract are specified and not built, and the app must not pretend
+otherwise. Two to know: **`dispatch_scope` is not rider-settable** (no model
+field; served read-only with a note), and **there is no call relay** — the
+customer's real number is served, flagged `is_relay_number: false`.
 
 ## Designs are mirrored locally — use them
 
@@ -108,7 +132,11 @@ dashboard and every customer saw "NOT ELIGIBLE" for months.
 
 ## Other conventions
 
-- **Never compute a fee.** `FareBreakdown` is served pre-computed. The rider,
+- **Never compute a fee.** `FareBreakdown` is served pre-computed, and its
+  `lines[]` now **sums to `net_ghs`** — the platform fee is a signed row inside
+  the list (`"Platform fee · 20.00%"`, value `"-2.80"`, `negative: true`), the
+  way board 11 draws it. Read `negative`; never sniff the string for a hyphen.
+  The rider,
   the pharmacy and the admin must see the same working for the same delivery; if
   any surface multiplies the rate card itself they will disagree by a rounding
   step, and the rider will be the one who thinks they were short-paid.
@@ -216,8 +244,11 @@ before you fight them:
 ## Build queue
 
 Honest state, and verified: `npm run typecheck` 0 errors, `npx expo lint` 0
-problems, `npm test` 42 passing, and `npx expo export --platform ios` bundles
-(all routes resolve). The local Django on `:6543` does serve
+problems, `npm test` 75 passing, and `npx expo export --platform ios` bundles
+(all routes resolve). On the backend, `python manage.py test delivery` is 247
+passing and `orders pharmacy notifications` carries 20 failures that predate
+this work and sit entirely outside `delivery/` — checked by running the
+neighbours alone and comparing the tallies. The local Django on `:6543` does serve
 `/api/v1/rider/auth/*`; production does not yet — it answers 404 there, which
 is why `sign-in.tsx` names a 404 as a misconfigured host rather than a bad
 number. No screen beyond sign-in has been exercised against a real backend.
@@ -240,49 +271,108 @@ Built and wired to the contract:
   document capture
 - the intro deck's gesture: swipe between the three splash screens and the
   three onboarding pages, with the splash meter tappable as well
+- **swipe-to-confirm** (`src/components/SwipeAction.tsx`), on going online and
+  on accepting a job, with haptics. It uses core `Animated` + `PanResponder`,
+  not Reanimated, and keeps every mutable field behind a method — see the two
+  React Compiler rules in that file's header before changing it
+- **the map** (`src/components/RiderMap.tsx`) on home and the ride screen, with
+  `mapsUsable()` gating Android, and `pingLocation` finally called
+- **the Jobs tab** (`src/app/(rider)/jobs.tsx`), three lanes: Live (this
+  rider's ringing offers), **Board** (`offers/board/`, the open board of
+  contract §6b) and Done. The board is its own lane rather than folded into
+  Live because a board job is **not ringing** — drawing a countdown on it
+  would be the clearest possible lie about how long the rider has
+- **the bonus ladder** (`src/app/bonuses.tsx`), built from the contract's §6a
+  and the teardown's §1.8 — no board exists for it. Counted beside completed,
+  the rung ladder, the weekly top-up bar and the award ledger
+- the **appearance control** (`src/theme/AppearanceContext.tsx`): board 19's
+  Light · Dark · Auto, read from SecureStore *synchronously at module scope*
+  because `set-state-in-effect` is rejected and an effect would flash the wrong
+  theme on every cold start
+- the **shared code pad** (`src/components/CodePad.tsx`), used by board 08 and
+  board 14 so the pad a rider learns at sign-in is the pad at the doorstep
+- the **shared decision primitives** (`src/components/decision.tsx`):
+  `DecisionTiles`, `RouteRail`, `Countdown`, `StatusHero`, `StageRail`,
+  `ReasonPicker`
 - the auth screens rebuilt to boards 07 and 08 — the blue plate, the Ghana
   flag and fixed `+233` prefix, the sign-in / apply tabs, the six-slot code
   card with the board's own keypad, and a **phone-or-email channel switch**
 
 Not built yet, and listed here rather than stubbed as finished:
 
-1. **The map.** Board 09 and 12 draw a live map with a route line and a
-   draggable sheet. Home and the ride screen currently render the sheet content
-   only. Needs `react-native-maps` + `expo-location`, and background location
-   while on a ride.
-2. **Swipe-to-accept / swipe-to-go-online.** The boards use a swipe, not a tap.
-   Needs haptics on top of what is now wired: `GestureHandlerRootView` wraps
-   the app in `src/app/_layout.tsx` (a `GestureDetector` under an unwrapped
-   tree silently never fires on Android), and `src/components/SwipePager.tsx`
-   is the deck gesture the splash and onboarding already use.
-3. **Push notifications.** An offer the rider does not hear about is not an
-   offer. Needs `expo-notifications` registration and the backend's token
-   endpoint.
-4. **Live chat (board 13).** Renders quick-replies and can compose; Firestore
-   realtime, typing and read receipts are not wired.
-5. **Dark theme pass.** Tokens exist for all of D1–D13; the screens read them
-   through `useTheme`, but no screen has been checked against its dark board.
-6. **Known parity gaps, found by rendering the boards.** These are real
-   differences between what is built and what the design says — not opinions:
-   - **Tab labels.** Board 15's bar reads *Home · Jobs · Earnings · Score*.
-     This app has *Home · Earnings · Score · Profile · Help*. Board 09's loop
-     carries five tabs, so the count is right and the set is not: **"Jobs" is a
-     screen that does not exist here** (offer and delivery history), and Help
-     probably belongs inside Profile rather than on the bar.
-   - **Earnings screen (board 15).** The board leads with an *Unsettled
-     balance* card and a **"Cash out"** button, then a period chart, then a
-     "Where it came from" donut splitting *delivery fees · tips · express
-     bonuses*, then the latest rows. This app leads with range tabs and stat
-     tiles. The board's wording ("Unsettled balance", "Cash out", "Ledger ·
-     every row is server-computed") should win over the wording here.
-   - **Express bonuses** are a distinct earnings category in the design and are
-     not modelled anywhere in this app yet.
-   - **Home sheet (board 09).** Below the swipe control sits a four-item quick
-     actions grid that this app does not render, and the top bar carries a
-     status pill plus a help button.
-7. **Screen and flow tests.** `src/lib/riderShape.ts` is covered; no screen is.
-   The web frontend's standing rule is that a feature is not done until its
-   buttons are exercised in a real browser, and the equivalent here is Maestro
-   on a simulator. Nothing in `src/app/` has been tapped by a test.
+1. **Push notifications.** An offer the rider does not hear about is not an
+   offer. `expo-notifications` is installed and unimported; it needs
+   registration and the backend's token endpoint, which the contract does not
+   specify yet.
+2. **Background location.** The map pings while the app is in front. The moment
+   a rider opens Google Maps for directions the customer's tracking map
+   freezes. Needs `expo-task-manager` (installed) and a background location
+   task.
+3. **Live chat (board 13).** There is **no chat endpoint in the backend
+   contract at all**, so there is no thread to render and nothing to post to.
+   `ride/[id]/chat.tsx` therefore hands off to the phone's SMS composer and
+   says so on the screen — it previously had a Send button that cleared the
+   draft, which a rider cannot tell apart from a message being delivered.
+4. **The route line.** `RiderMap` deliberately draws two points and no
+   polyline: a straight line between them is not the road, and Directions is
+   not wired. Navigation is a Google Maps hand-off from the ride screen.
+5. **Dark theme pass.** The control now exists (board 19) and the inks that
+   were hardcoded light are tokens (`reasonInk`, `brand.onBrand`), so a dark
+   screen no longer has six unreadable rows. **No screen has still been put
+   beside its D-board and compared**, which is what the pass actually is.
+6. **What the boards draw that no endpoint serves.** This list used to have
+   five entries. The backend pass closed four of them, so what remains is:
+   - **Proof-of-delivery photo** (board 14). `rides/{id}/proof/` exists in the
+     backend and nothing in this app calls it; `POST rides/{id}/delivered/`
+     still takes `{ handover_code }` alone. Teardown P3 — **the one item here
+     that is a wiring job, not a missing endpoint.**
+   - **Incentives** are now served (`incentives/`, and inside `performance/`)
+     and drawn: the streak on board 16, the ladder on `bonuses.tsx`. What is
+     still board-only is **board 15's "express bonuses"** as a category — the
+     engine pays a daily ladder and a weekly top-up, neither tied to express,
+     so the earnings donut names that row "Bonuses" for what lands in it.
+   - **Star distribution, customer tag counts and the written review** are
+     served and drawn on board 16. `DeliveryRating` had carried `stars`,
+     `tags` and `note` since migration 0011 — it was a presentation gap, never
+     a modelling one.
+   - **A partial payout amount** is served (`amount_ghs`, optional) and board
+     17's field is wired. The **presets** are not: a preset computed from the
+     balance would be the app doing arithmetic on money, and fixed cedi
+     presets are a pricing decision nobody has taken.
+   - **Board 20's answers** come from `help/topics/` and are rendered
+     verbatim, so the wording a rider reads can be corrected without a store
+     release. The screen matches ink and icon on the served `key` and renders
+     a topic it has never heard of rather than dropping it.
+7. **Screen and flow tests.** `riderShape.ts` and `CodePad.applyKey` are
+   covered; no screen is. The web frontend's standing rule is that a feature is
+   not done until its buttons are exercised in a real browser, and the
+   equivalent here is Maestro on a simulator. Nothing in `src/app/` has been
+   tapped by a test.
 8. **`npm run design:render`** needs Chromium: `npx playwright install chromium`.
    `design:extract` needs nothing and works out of the box.
+
+Both items previously listed here as "raised, not built" are **built**
+(`delivery/0016`, contract §7.0a and §7.0b):
+
+- **The platform fee is split** into `platform_fee_percent_pool` and
+  `_branch`. The old `platform_fee_percent` is still served and still writable
+  — the admin web reads that name in four places — as a mirror of the pool
+  rate, and writing it sets both. The migration **carries the existing rate
+  into both** rather than letting the field defaults apply; without that step
+  an installation at 15% would have silently started charging 20%.
+  `DeliveryJob.platform_fee_percent_applied` freezes the rate on the delivery.
+- **Surge reaches the phone that is ringing.** `OFFERING` offers are repriced
+  too, one row at a time so each rider's own rate applies. The countdown is
+  deliberately *not* restarted.
+
+Two rules that came out of it and are easy to break again:
+
+- **`JobOffer.fee_ghs` is per-rider, not a copy of `job.rider_net_ghs`.** A
+  pharmacy's own rider and a pool rider in the same chain for the same bag take
+  home different amounts, so `dispatch_service.net_for_rider(job, rider)` is
+  what fills that column — on the chain, on the board, and on a surge reprice.
+  A bulk `UPDATE` there pays every pharmacy rider at the platform rate, which
+  is the bug the surge path already had in another form.
+- **The figure on the card is the figure paid.** The reprice at accept confirms
+  it rather than changing it. A net that moves after the tap is how a rider
+  stops believing the card, even when it moves in their favour.

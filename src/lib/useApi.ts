@@ -71,6 +71,9 @@ export const qk = {
   performance: ["rider", "performance"] as const,
   payouts: ["rider", "payouts"] as const,
   payoutAccounts: ["rider", "payout-accounts"] as const,
+  incentives: ["rider", "incentives"] as const,
+  openBoard: ["rider", "open-board"] as const,
+  helpTopics: ["rider", "help-topics"] as const,
   vehicleOptions: ["delivery", "vehicle-options"] as const,
   applicationStatus: ["rider", "application-status"] as const,
 };

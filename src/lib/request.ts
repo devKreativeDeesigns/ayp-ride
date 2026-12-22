@@ -108,10 +108,15 @@ export function buildFetchers(getToken: () => string | null) {
   return {
     get: (path: string) => fetch(apiUrl(path), { method: "GET", headers: headers() }),
 
-    post: (path: string, body?: unknown) =>
+    /**
+     * `extra` carries per-call headers — in practice `Idempotency-Key`, so a
+     * POST that is safe to repeat says so at the call site rather than in a
+     * comment. See `acceptOffer`.
+     */
+    post: (path: string, body?: unknown, extra?: Record<string, string>) =>
       fetch(apiUrl(path), {
         method: "POST",
-        headers: headers({ "Content-Type": "application/json" }),
+        headers: headers({ "Content-Type": "application/json", ...extra }),
         body: JSON.stringify(body ?? {}),
       }),
 

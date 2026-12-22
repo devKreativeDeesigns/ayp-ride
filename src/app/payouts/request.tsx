@@ -5,10 +5,29 @@
  * the pharmacy and collected from them, so it deliberately does not appear as
  * a requestable balance — offering it here would promise the rider something
  * this screen cannot deliver. Contract §8.
+ *
+ * ## The amount field
+ *
+ * Board 17 drew one, and for a long time it was not shipped: the endpoint paid
+ * everything owed and nothing else, so a field would have been a control that
+ * did nothing. `payouts/request/` now takes an optional `amount_ghs`, so the
+ * field is real — and it is **optional in the same way the endpoint is**:
+ * empty asks for the whole balance, which is what most riders want and what
+ * the big button still does.
+ *
+ * Two rules it keeps:
+ *
+ * - **The app does no arithmetic on money.** It does not halve the balance for
+ *   a preset, and it does not subtract the ask from the balance to show what
+ *   is left — `remaining_ghs` comes back from the server. GH₵ is decimal, and
+ *   the one place a float's lost cent becomes a rider's lost cent is here.
+ * - **The server refuses an over-ask, not the app.** A balance this screen
+ *   loaded a minute ago is already stale; the refusal carries the real payable
+ *   figure in its served message, and the screen renders that.
  */
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { TextInput, View } from "react-native";
 import {
   Body,
   Card,
@@ -25,6 +44,7 @@ import {
   SecondaryButton,
   type Tone,
 } from "@/components/kit";
+import { StatusHero } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
@@ -47,16 +67,39 @@ export default function PayoutRequestScreen() {
   const { data: board, error, reload } = useApiQuery(qk.payouts, fetchPayoutBoard);
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  /**
+   * Board 17's "Request submitted" state. Held here rather than inferred from
+   * a refetch: the request's own reference is the only thing a rider can quote
+   * to ops, and a reloaded board does not carry it.
+   */
+  const [sent, setSent] = useState<{
+    reference: string;
+    requested_ghs: string;
+    remaining_ghs: string;
+    note: string;
+  } | null>(null);
+  /**
+   * Empty means "everything owed". Held as the typed string, never parsed to a
+   * number: it is sent as a string and the server does the decimal.
+   */
+  const [amount, setAmount] = useState("");
 
   const submit = async () => {
     setBusy(true);
     setSubmitError("");
-    const result = await requestPayout(api);
+    const result = await requestPayout(api, { amountGhs: amount.trim() || undefined });
     setBusy(false);
     if (result.ok === false) {
       setSubmitError(result.message);
       return;
     }
+    setSent({
+      reference: result.data.reference,
+      requested_ghs: result.data.requested_ghs,
+      remaining_ghs: result.data.remaining_ghs,
+      note: result.data.note,
+    });
+    setAmount("");
     reload();
   };
 
@@ -77,6 +120,34 @@ export default function PayoutRequestScreen() {
 
       {submitError ? <ErrorCard message={submitError} /> : null}
 
+      {sent ? (
+        /*
+          Asking is not being paid, and the confirmation has to say so in the
+          same breath as it confirms. The reference is what ops asks for.
+        */
+        <StatusHero
+          tone="ok"
+          badge="✓"
+          title="Request submitted"
+          amountLabel="REQUESTED"
+          amountGhs={sent.requested_ghs}
+          counterparty={sent.reference}
+          note={
+            /* The remainder, from the server, appended rather than computed —
+               a rider who asked for part of it needs to see what stayed
+               behind, and the app must not do that subtraction. */
+            `${
+              sent.note ||
+              "An admin approves the request, then it joins the next payout batch. You will see it under past batches once it runs."
+            }${
+              sent.remaining_ghs && sent.remaining_ghs !== "0.00"
+                ? ` GH₵${sent.remaining_ghs} stays waiting.`
+                : ""
+            }`
+          }
+        />
+      ) : null}
+
       <Card>
         <MetaLabel>READY TO REQUEST</MetaLabel>
         <CardTitle>{`GH₵${board.owed.net_ghs}`}</CardTitle>
@@ -85,11 +156,48 @@ export default function PayoutRequestScreen() {
         </Body>
 
         {board.can_request ? (
-          <PrimaryButton
-            label={busy ? "Sending…" : `Ask to be paid GH₵${board.owed.net_ghs}`}
-            onPress={() => void submit()}
-            loading={busy}
-          />
+          <>
+            {/*
+              Board 17's amount field. Numeric keypad, and the GH₵ outside the
+              input so the rider never types a currency symbol the server then
+              has to strip.
+            */}
+            <Row gap={9}>
+              <MetaLabel color={t.muted}>GH₵</MetaLabel>
+              <TextInput
+                value={amount}
+                onChangeText={setAmount}
+                placeholder={`${board.owed.net_ghs} — all of it`}
+                placeholderTextColor={t.faint}
+                keyboardType="decimal-pad"
+                inputMode="decimal"
+                accessibilityLabel="Amount to request, or leave empty for all of it"
+                style={{
+                  flex: 1,
+                  borderRadius: t.radius.card,
+                  borderWidth: 1.5,
+                  borderColor: t.border,
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  fontFamily: t.fontFamily.montserratExtraBold,
+                  fontSize: t.fontSize.bodyLg,
+                  color: t.ink,
+                  backgroundColor: t.surface,
+                }}
+              />
+            </Row>
+            <PrimaryButton
+              label={
+                busy
+                  ? "Sending…"
+                  : amount.trim()
+                    ? `Ask to be paid GH₵${amount.trim()}`
+                    : `Ask to be paid GH₵${board.owed.net_ghs}`
+              }
+              onPress={() => void submit()}
+              loading={busy}
+            />
+          </>
         ) : (
           <>
             <Body style={{ color: t.warn }}>

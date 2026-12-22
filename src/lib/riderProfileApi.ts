@@ -4,7 +4,8 @@
  *
  * Contract: `docs/rider-app-and-delivery-management.md` §4, §5, §6, §9.
  */
-import { asCount, asDict, asFlag, asList, asNullableText, asText, type Dict } from "@/lib/riderShape";
+import { asCount, asDict, asFlag, asList, asNullableText,
+  asObjectList, asText, type Dict } from "@/lib/riderShape";
 import { request, query, type Fetchers, type Result } from "@/lib/request";
 
 // --- documents (§4) --------------------------------------------------------
@@ -211,17 +212,35 @@ export type RiderStatus = "pending" | "approved" | "rejected" | "suspended";
  * three surfaces (this app, the pharmacy hub, the admin board) must give the
  * rider the same answer, and a client-side rule would drift.
  */
+export type ExpiringDocument = {
+  kind: DocumentKind;
+  /**
+   * The finished sentence to put on the screen. **Render this, do not rebuild
+   * it** from `kind` and `expires_on`: composing it here shows the rider a raw
+   * enum and an ISO date, and lets the app's wording drift from the wording the
+   * backend acted on. Contract §4.3.
+   */
+  label: string;
+  expires_on: string | null;
+  days_left: number | null;
+};
+
+function normalizeExpiringDocument(raw: unknown): ExpiringDocument {
+  const o = asDict(raw);
+  return {
+    kind: asText(o.kind) as DocumentKind,
+    label: asText(o.label),
+    expires_on: asNullableText(o.expires_on),
+    days_left: typeof o.days_left === "number" ? o.days_left : null,
+  };
+}
+
 export type OfferEligibility = {
   can_receive_offers: boolean;
   reason_code: string;
   reason: string;
   blocking_documents: DocumentKind[];
-  expiring_soon: {
-    kind: DocumentKind;
-    label: string;
-    expires_on: string | null;
-    days_left: number | null;
-  }[];
+  expiring_soon: ExpiringDocument[];
 };
 
 export type RiderProfile = {
@@ -288,7 +307,7 @@ export function normalizeRiderProfile(raw: unknown): RiderProfile {
       reason_code: asText(eligibility.reason_code),
       reason: asText(eligibility.reason),
       blocking_documents: asList<DocumentKind>(eligibility.blocking_documents),
-      expiring_soon: asList<OfferEligibility["expiring_soon"][number]>(eligibility.expiring_soon),
+      expiring_soon: asObjectList(eligibility.expiring_soon, normalizeExpiringDocument),
     },
     is_online: asFlag(o.is_online),
     on_shift: asFlag(o.on_shift),

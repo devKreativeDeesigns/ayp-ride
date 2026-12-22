@@ -6,7 +6,6 @@ import { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -17,6 +16,7 @@ import {
 } from "@expo-google-fonts/montserrat";
 import { PublicSans_700Bold } from "@expo-google-fonts/public-sans";
 import { RiderAuthProvider, useRiderAuth } from "@/context/RiderAuthContext";
+import { AppearanceProvider, useAppearance } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -81,12 +81,22 @@ function SessionRouter() {
       <Stack.Screen name="payouts" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="report-problem" options={{ presentation: "modal" }} />
+      <Stack.Screen name="bonuses" />
     </Stack>
   );
 }
 
+/**
+ * The status bar follows the *resolved* appearance, not the OS — a rider who
+ * picked Dark on board 19 while the phone is in light mode would otherwise get
+ * dark icons on a dark bar and see nothing at all.
+ */
+function ThemedStatusBar() {
+  const appearance = useAppearance();
+  return <StatusBar style={appearance?.resolved === "dark" ? "light" : "dark"} />;
+}
+
 export default function RootLayout() {
-  const scheme = useColorScheme();
   const [fontsLoaded] = useFonts({
     Montserrat_600SemiBold,
     Montserrat_700Bold,
@@ -102,10 +112,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <RiderAuthProvider>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-          <SessionRouter />
-        </RiderAuthProvider>
+        <AppearanceProvider>
+          <RiderAuthProvider>
+            <ThemedStatusBar />
+            <SessionRouter />
+          </RiderAuthProvider>
+        </AppearanceProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

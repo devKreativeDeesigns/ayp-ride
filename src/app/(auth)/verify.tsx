@@ -37,12 +37,12 @@ import {
   MessageIcon,
   MailIcon,
 } from "@/components/auth/AuthChrome";
+import { CODE_SLOTS, CodeSlots, Keypad, applyKey } from "@/components/CodePad";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { resendCode, verifySignIn } from "@/lib/riderAuthApi";
 
-const SLOTS = 6;
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
+const SLOTS = CODE_SLOTS;
 
 export default function VerifyScreen() {
   const t = useTheme();
@@ -100,9 +100,9 @@ export default function VerifyScreen() {
 
   const press = (key: string) => {
     setError("");
-    if (key === "C") return setCode("");
-    if (key === "⌫") return setCode((current) => current.slice(0, -1));
-    setCode((current) => (current.length >= SLOTS ? current : current + key));
+    // One rule for both code screens, so C and ⌫ cannot come to mean
+    // different things on sign-in and at the doorstep.
+    setCode((current) => applyKey(current, key, SLOTS));
   };
 
   const submit = async () => {
@@ -197,12 +197,12 @@ export default function VerifyScreen() {
             backgroundColor: "rgba(255,255,255,0.16)",
           }}
         >
-          {byEmail ? <MailIcon size={15} colour="#FFFFFF" /> : <MessageIcon />}
+          {byEmail ? <MailIcon size={15} colour={t.brand.onBrand} /> : <MessageIcon />}
           <Text
             style={{
               fontFamily: t.fontFamily.montserrat,
               fontSize: 13,
-              color: "#FFFFFF",
+              color: t.brand.onBrand,
             }}
           >
             {destination || "your account"}
@@ -231,53 +231,7 @@ export default function VerifyScreen() {
             ...t.shadow.card,
           }}
         >
-          <View style={{ flexDirection: "row", gap: 8, justifyContent: "space-between" }}>
-            {Array.from({ length: SLOTS }).map((_, index) => {
-              const filled = index < code.length;
-              const active = index === code.length;
-              const bad = hintTone === "bad";
-              return (
-                <View
-                  key={index}
-                  accessibilityLabel={`Digit ${index + 1} of ${SLOTS}`}
-                  style={{
-                    flex: 1,
-                    height: 62,
-                    borderRadius: 16,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderWidth: 2,
-                    backgroundColor: bad
-                      ? t.badTint
-                      : filled
-                        ? t.mode === "dark"
-                          ? t.surfaceSunken
-                          : "#EEF3FF"
-                        : t.surfaceSunken,
-                    borderColor: bad
-                      ? t.bad
-                      : active
-                        ? t.brand.blue
-                        : filled
-                          ? t.mode === "dark"
-                            ? t.border
-                            : "#C6D8FF"
-                          : t.borderSoft,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: t.fontFamily.montserratExtraBold,
-                      fontSize: 25,
-                      color: bad ? t.bad : t.ink,
-                    }}
-                  >
-                    {filled ? code.charAt(index) : ""}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
+          <CodeSlots code={code} bad={hintTone === "bad"} />
 
           <View
             style={{
@@ -378,41 +332,9 @@ export default function VerifyScreen() {
           </Pressable>
         </View>
 
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 9 }}>
-          {KEYS.map((key) => {
-            const soft = key === "C" || key === "⌫";
-            return (
-              <Pressable
-                key={key}
-                onPress={() => press(key)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  key === "C" ? "Clear the code" : key === "⌫" ? "Delete the last digit" : `Digit ${key}`
-                }
-                style={{
-                  width: "31.5%",
-                  flexGrow: 1,
-                  minHeight: 56,
-                  borderRadius: 18,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: soft ? t.surfaceSunken : t.surface,
-                  ...t.shadow.card,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: t.fontFamily.montserratExtraBold,
-                    fontSize: 22,
-                    color: soft ? t.muted : t.ink,
-                  }}
-                >
-                  {key}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* The shared pad: one control for board 08 and board 14, so the pad a
+            rider learns on sign-in is the pad they meet at the doorstep. */}
+        <Keypad onKey={press} />
 
         <View style={{ flex: 1 }} />
 

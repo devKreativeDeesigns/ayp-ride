@@ -1,10 +1,20 @@
 # AYP RIDE — rider app & delivery management
 
-**Status: awaiting backend.** Everything below is specified, not implemented. The
-admin and pharmacy screens in this repo are built against it; the rider app
-(`ayp-ride`, a separate repo) must implement the same contract. Where this doc
-and the Claude Design boards disagree, this doc wins — it carries decisions the
-boards could not express.
+**Status: built, and amended.** This header used to read "awaiting backend".
+It was stale: `delivery/rider_views.py` exists, the 27 rider endpoints are
+implemented and tested, and `ayp-ride` has been rewired to them (§11.2). The
+endpoint spec as built is
+[`rider-app-backend-contract.md`](./rider-app-backend-contract.md), which is
+mirrored into `ayp-ride/docs/` — **this file and that one are shared across
+repos and must be amended in every copy at once**, or the surfaces drift.
+
+Sections 13–15 and the amendments marked **(amended)** come from
+[`competitive-teardown-and-feature-brief.md`](./competitive-teardown-and-feature-brief.md),
+a teardown of VaMijo and Bolt in Accra. They are **specified, not built**, and
+are marked as such where they appear.
+
+Where this doc and the Claude Design boards disagree, this doc wins — it carries
+decisions the boards could not express.
 
 Design source: artifact `64ecd72c-1ab7-4b87-adfe-d5fae7b197f1`, "AYP delivery —
 rider, HUB, customer & admin prototype", mirrored at
@@ -158,6 +168,12 @@ Every expiring document carries `expires_on` (date, required for
   visible, and re-uploading a valid document restores offers immediately with no
   admin action.
 
+**(amended) The served strings are the ones to render.** Each entry of
+`expiring_soon` carries its own `label`, and `reason` is a finished sentence.
+A surface that rebuilds either from `kind`, `expires_on` and `days_left` shows
+the rider a raw enum and an ISO date, and — worse — wording that can drift from
+what the backend acted on. Render `label` and `reason`; compose neither.
+
 Served per rider so the UI never computes it:
 
 ```json
@@ -196,6 +212,27 @@ skipped for them, which is why they go live on creation.
 
 Today's model has only `vehicle_type` and `vehicle_plate`. Every other row above
 is new.
+
+**Frontend status: built.** Both add-rider forms — `src/pages/AdminDeliveryAddRider.tsx`
+(A13) and `src/pages/PharmacyDeliveryAddRider.tsx` (H5) — render this matrix and
+send it. The matrix itself lives in `src/lib/riderVehicle.ts`, which also holds
+the colour suggestions and the "Red Honda CG 125 (2019) · GR 4821-24" sentence
+the forms read back and the riders board shows. Both forms:
+
+- render exactly the fields of the picked class, driven by `required_fields`
+  from the server when it sends them and by the fallback matrix when it does not;
+- block the save until every required field of that class is filled, and reject
+  a `year_of_make` that is not four digits between 1960 and next year;
+- take the vehicle class's **code from the server** (`motorbike`), not a
+  hardcoded `motorcycle`;
+- POST `bike_name`, `vehicle_brand`, `vehicle_model`, `year_of_make`,
+  `vehicle_colour` alongside `vehicle_type` and `vehicle_plate`, omitting blanks.
+
+So the backend needs to: accept those five keys on `POST /v1/admin/delivery/riders/`
+and on the hub's add-rider endpoint; return them on `RiderRow`/`RiderDetail`
+together with a joined `vehicle_description`; and serve `required_fields` per
+class (and optionally `colours`) on the create-options read. Proven by
+`tests/e2e/admin-delivery-rider-vehicle.spec.ts`.
 
 Options come from the server, not a hardcoded list:
 
@@ -240,12 +277,23 @@ own branch gets first refusal before an offer cascades to the pool.
 
 ## 7. Pricing — what a delivery costs, set by the admin
 
-Admin-configured, one rate card, applied to both the customer charge and the
-rider payout.
+**(amended) There are two rate cards, deliberately not merged.** This section
+used to say "one rate card, applied to both the customer charge and the rider
+payout". That is wrong, and wiring a screen as though it were true is how a
+pharmacy and a rider end up reading different arithmetic for one delivery:
+
+| System | Fed by | Decides | Edited at |
+|---|---|---|---|
+| `orders/delivery_pricing_service.quote_delivery` | `pricing.GlobalPricingConfig` | what the **customer** is billed | `/api/v1/admin/pricing/delivery/` |
+| `delivery/pricing.quote_delivery` | `BranchDeliverySettings` + `DispatchSettings` | what the **rider** is paid | `/api/v1/admin/delivery/pricing/` |
+
+Nothing reconciles them. **Do not wire one screen to both.** Everything in §7
+below is the second one — the rider's payout card, on `DispatchSettings`,
+POST restricted to Super Admin.
 
 ```
-GET   /v1/admin/pricing/delivery/
-PATCH /v1/admin/pricing/delivery/
+GET   /api/v1/admin/delivery/pricing/
+POST  /api/v1/admin/delivery/pricing/      ← Super Admin only
 ```
 
 | Field | Meaning |
@@ -262,6 +310,130 @@ PATCH /v1/admin/pricing/delivery/
 Pool and branch carry **separate percentages** — the platform does more work on a
 pool delivery (it dispatches it and it carries the rider relationship), so the
 two are not forced to be equal. Set them the same to start.
+
+> **Built** (`delivery/0016`). `DispatchSettings` now carries
+> `platform_fee_percent_pool` and `platform_fee_percent_branch`; the old
+> `platform_fee_percent` **is still served and still writable**, because
+> `DeliveryPricingPlatform` in the web frontend's `src/lib/adminDeliveryApi.ts`
+> reads that name in four places. It mirrors the pool rate (`save()` holds the
+> two together), and writing it sets both — so an admin web that has not moved
+> to the split still changes something a rider is actually paid, rather than a
+> number on its own screen. Move it to the two names when convenient; nothing
+> breaks either way.
+>
+> The migration **carries the existing rate into both** rather than letting the
+> field defaults apply. Without that step an installation running at 15% would
+> have silently started charging 20% the moment the migration ran.
+
+#### 7.0a Which rate applies, and when it is decided
+
+The two percentages are not a margin lever. The platform **finds** a pool
+rider, pays them, carries the rider relationship and carries the risk if they
+do not turn up; on a branch delivery the pharmacy's own rider is already
+theirs, and the platform routes the job and settles through the pharmacy. A
+single percentage forces one of those to be mispriced, and it was always the
+branch that was overcharged.
+
+- **`platform_fee_percent_branch` may not exceed `platform_fee_percent_pool`.**
+  Enforced in `DeliveryPricingUpdateSerializer`, with both figures in the
+  refusal. If branch sat above pool, a pharmacy's rider would be the one person
+  on the platform paid less for the same bag than the stranger beside them — on
+  the delivery the platform does *less* work for.
+- **A job is quoted at the pool rate**, because when it is created nobody has
+  accepted it. `fee_basis` is served **empty**, not `"platform"`, and the
+  rider's card says the rate settles when a rider takes the job.
+- **Each offer is quoted at its own rider's rate.** `JobOffer.fee_ghs` is
+  per-offer, so a branch rider and a pool rider in the same chain for the same
+  bag each see their own net. **The figure on the card is the figure paid** —
+  the reprice at accept confirms it rather than changing it. A net that moves
+  after the tap is how a rider stops believing the card, even when it moves in
+  their favour.
+- **`DeliveryJob.platform_fee_percent_applied` freezes the rate on the
+  delivery**, for the same reason the rest of the rate card is frozen: an admin
+  who moves the pool rate must not change what last week's delivery appears to
+  have been worth. It is also the only record of *which* rate applied, which is
+  the first thing anyone adjudicating a short-pay claim needs.
+- **The customer's bill never moves.** The fee comes out of the rider's side of
+  the same total, so repricing the split changes `platform_fee_ghs` and
+  `rider_net_ghs` and nothing the customer is charged.
+
+The breakdown of §7.1 now carries the fee **as a line inside `lines[]`** —
+`"Platform fee · 20.00%"`, value `"-2.80"`, `negative: true` — so the rows a
+rider adds up reach the net printed beneath them. It had been a key beside the
+list, which meant they did not. `fee_basis_label` says which rate applied and
+why, in served copy.
+
+#### 7.0b Surge reaches the phone that is ringing
+
+`add_surge_and_reoffer` repriced `QUEUED` offers only, so the rider whose phone
+was in their hand kept the old figure while every rider behind them in the
+chain saw the raised one. **Fixed**: `OFFERING` is repriced too, one row at a
+time so each rider's own rate applies (a bulk `UPDATE` would pay every pharmacy
+rider at the platform rate). Two deliberate details:
+
+- **The countdown is not restarted.** The rider has been looking at the card
+  for some seconds, the bag is late, and resetting the timer to reward them
+  with more money ends with a rider accepting a job they had decided to let go.
+- **Surge is never "busy area".** On this platform an admin pressed "add a
+  surge and offer it again" because nobody had taken the bag. `surge_reason`
+  says exactly that, and `surge_label` carries the same fact at chip length for
+  the badge inside the fare tile. Both are served so neither can drift into
+  implying a multiplier this platform does not have.
+
+### 7.0 The rate card is a pipeline — (amended, specified, not built)
+
+The card today is five flat numbers: `base_fee_ghs`, `per_km_fee_ghs`,
+`express_fee_ghs`, `minimum_fare_ghs` and `platform_fee_percent`, plus
+`surge_step_ghs` as a manual press. It cannot express a time component, a peak
+hour, a busy area, a wait at the counter, or rounding — all of which the
+competing apps in Accra price on, and all of which a rider already expects to
+see.
+
+Replace it with an **ordered pipeline**, each stage emitting one labelled money
+line into the `lines[]` of §7.1:
+
+```
+base
+  → distance        (km × per_km)
+  → time            (minutes × per_minute)        ← per_minute_ghs, specified in
+                                                    the table above and never built
+  → multipliers[]   time_of_day · zone · vehicle_class · campaign
+  → additives[]     waiting · in-trip delay · express · cold_chain
+  → minimum_fare
+  → rounding
+```
+
+Four rules, each of which is contract and not implementation detail:
+
+1. **The order above is fixed.** Multipliers compound on the running subtotal,
+   additives land after them, rounding is last. Two surfaces applying the same
+   two multipliers in a different order produce different fares, and the rider
+   is the one who notices.
+2. **A multiplier is rendered as money, never as a multiplier.** The line reads
+   `Busy area (×1.30) · GH₵24.78`, not `×1.30 applied`. The rider sees the rule
+   *and* what it was worth to them on this delivery; the second is what makes it
+   checkable. Same for free-minute thresholds — `Waiting (7 min × GH₵0.80 after
+   5 free min)` carries its own rule, so there is nothing to look up and nothing
+   to dispute.
+3. **Rounding is a line, not a `.toFixed()`.** Cash in Ghana is whole cedis; a
+   fare that is not one is a fare that cannot be paid at a door.
+4. **Priced on the distance driven and the duration quoted.** Distance actual
+   protects the customer from a detour; duration quoted protects the rider from
+   traffic. The ride must carry a served note saying so — the rider and the
+   customer both need it before the number moves, not after.
+
+The card is scoped by **vehicle class × zone × campaign** (§15). A bicycle, a
+motorbike and a car do not cost the same to run, and Accra is not Kumasi; the
+vehicle matrix (§5) already distinguishes the first everywhere else.
+
+**What this costs beyond the model.** The quote is frozen on the job at pricing
+time so the lines still reconcile after a branch moves its rates —
+`DeliveryJob.fare_base_ghs` / `fare_per_km_ghs` / `fare_express_ghs` /
+`fare_minimum_applied`, migration `delivery/0010`. Every new stage needs its own
+frozen column, or the freeze is partial and the lines stop adding up. Every new
+dimension must also reach `DeliveryPricingExample[]` on the admin board, which
+shows an admin what a number does to a rider's take *before* they save it — a
+worked example that ignores half the card is worse than none.
 
 ### 7.1 Every ride shows its arithmetic
 
@@ -319,6 +491,19 @@ places.
 
 **The customer always pays the platform.** No customer ever pays a pharmacy or a
 rider directly. Everything below is how the platform then settles.
+
+**(amended) Prepaid only — settled, and closed.** The customer pays the platform
+**before dispatch**. A rider never collects at the door, in cash or on mobile
+money, for the delivery or for the medicines. It follows that this platform has
+no rider float, no cash ceiling that gates offers, no deposit event and no cash
+reconciliation — and should not grow one by accident.
+
+This is written down because the competing model is visible in the market and
+reads as normal: VaMijo's rider collects the fare at the door and the platform
+tops them up. Adopting it here would put platform money in a rider's pocket
+between the door and the deposit, and every control that makes that safe — the
+float, the ceiling, the reconciliation board — is a system we have deliberately
+not built. The question is closed, not open.
 
 ### 8.1 Platform pool delivery → rider paid directly
 
@@ -432,8 +617,51 @@ rider half: receive, accept, decline, and an acceptance race that returns a clea
 GET  /v1/rider/offers/                      → live offers for this rider
 POST /v1/rider/offers/{id}/accept/          → 200 won · 409 taken · 410 expired
 POST /v1/rider/offers/{id}/decline/         → body { reason_code? }
-PATCH /v1/rider/availability/               → body { is_online, dispatch_scope }
+PATCH /v1/rider/availability/               → body { is_online }
 ```
+
+`dispatch_scope` is **not** settable here. There is no model field; it is
+derived from the rider's pool and served read-only with a note (§11.2).
+
+### 10.1 Branch-first, then an open board — (amended, specified, not built)
+
+Steps 3–5 above are a **cascade**: one rider at a time, each held for
+`offer_timeout_seconds`. A cascade is right where rider supply is dense. Where
+it is thin — which is where this platform starts — it is actively harmful: a bag
+sits being offered to riders who are not looking at their phone, while a rider
+two streets away never learns the job exists.
+
+So the cascade keeps its first leg only, and then the job is **published**:
+
+1. **Branch-first, unchanged.** `dispatch_scope: branch` and `both` riders of
+   the offering branch are offered first, for `own_first_handover_seconds`.
+   This is a commitment to pharmacies (§6.1) and it does not move.
+2. **Then the open board.** The job is published to every rider for whom
+   `can_receive_offers` holds and whose scope admits its source. Ranked
+   nearest-first; **visible to all of them, not only the nearest.** Any of them
+   may claim it.
+3. **Then widen, surge, counter pickup**, as today.
+
+The board is what the rider app's missing **Jobs tab** shows, and each card
+needs what a rider actually decides on — the fare, the cost of reaching the
+pickup, and the length of the trip:
+
+```jsonc
+// additions to the offer payload
+"pickup_eta_minutes": 9,          // not just pickup.distance_km: 3 km across
+"trip_duration_minutes": 26,      //   Nsawam Road at 5 p.m. is not 3 km
+"surge_reason": "busy_area",
+"surge_multiplier_label": "Busy area ×1.15",
+"posted_at": "2026-12-18T15:31:00Z",   // the board's "4 mins ago"
+"claim_mode": "offered" | "open_board"
+```
+
+**Claiming stays the race it already is.** `POST offers/{id}/accept/` answers
+200 won · 409 taken · 410 expired, and 409 is a routine outcome with its own
+copy, never an error. The board widens the race rather than changing it — which
+is exactly why the accept must carry an **idempotency key** before the board
+ships. A retry over a dropped connection currently cannot tell "my accept never
+arrived" from "another rider won", and on the board that will stop being rare.
 
 ---
 
@@ -441,28 +669,279 @@ PATCH /v1/rider/availability/               → body { is_online, dispatch_scope
 
 | # | Screen / change | State |
 |---|---|---|
-| 1 | Document upload, all three add-rider forms | not built — no file input exists |
-| 2 | Vehicle field matrix (§5) | not built — only type + plate today |
-| 3 | `dispatch_scope` on the rider record and detail panel | not built |
-| 4 | Rider payment states + "Mark rider paid" (`H2`/`H3`) | not built |
-| 5 | Completed-deliveries confirmation board (§8.2 step 2) | not built |
-| 6 | Platform fee + per-km rate card (§7) | not built |
-| 7 | Document expiry warnings and the offer block | not built |
+| 1 | Document upload, all three add-rider forms | **done** (rider app + hub; admin A13 uploads too) |
+| 2 | Vehicle field matrix (§5) | **done** — served per class, `required_fields` / `optional_fields` |
+| 3 | `dispatch_scope` on the rider record and detail panel | served **read-only**; no rider-settable field (see §11.2) |
+| 4 | Rider payment states + "Mark rider paid" (`H2`/`H3`) | **done** |
+| 5 | Completed-deliveries confirmation board (§8.2 step 2) | **done** |
+| 6 | Platform fee + per-km rate card (§7) | **done** |
+| 7 | Document expiry warnings and the offer block | **done** — `offer_eligibility.expiring_soon`; note that documents are **not** a dispatch gate today, approval is |
 | 8 | Pharm tech / MCA capability gating (§3) | needs backend first |
 | 9 | Pharmacy staff shifts (§3.1) | not built |
 | 10 | A2 Riders parity fixes (8-column table, pinned CTA, pool-coloured chip) | partially built |
 | 11 | Monitoring · Demand heat map · Exports on the admin rail | **done** |
 | 12 | Empty-payload crash hardening (`src/lib/deliveryShape.ts`) | **done** |
+| 13 | A7 Exports — checkbox columns, selectable pickers, live preview | **done** |
+| 14 | A8 / A9 / A10 / A12 payload mismatches (below) | **done** |
+| 15 | Splash 01–03, onboarding 04–06, the badge and its motion (`ayp-ride`) | **done** |
+| 16 | A6 heat map across all 16 regions (seeded zones, three depths) | **done** |
+| 17 | The 27 rider-app endpoints, and `ayp-ride` rewired to them | **done** (§11.2) |
+| 18 | Rider boards 07–21 dark variants · hub H1–H5 | built; a board-by-board parity pass is still outstanding |
+| 19 | Customer C1 track · C2 handover code · C3 rate & tip, and the three endpoints behind them | **done** (§11.3) |
+| 20 | H2 parity — the late line's "Tell the customer", and the served widen radius | **done** (§11.4) |
+
+### 11.1 The contract mismatches these screens had, and why they were invisible
+
+Every admin delivery screen was wired to **guessed field names**, not to the
+server's. A `normalize*()` parser plucks fields by name off `unknown`, so a
+wrong name yields `undefined` and falls through to a default — nothing fails
+loudly. Four screens therefore looked unbuilt while the backend was serving
+them correctly all along:
+
+| Screen | Read | Server actually sends | What an operator saw |
+|---|---|---|---|
+| A7 Exports | `code`, `note`, `columns[].code` | `value`, `meta`, `columns[].key` | Every id `undefined`, so `source === item.code` was true for **all four** sources at once (all lit) and matched **no** range or format (none lit) |
+| A8 Rider actions | `message: Option[]` | `message: { title, note, warning, option_label, options, channels }` | `withLists` saw a non-array and replaced each tab with `[]` — the sheets opened with no options |
+| A9 Tell the customer | `minute_steps`, `live_eta_label`, `already_told`, `gesture.code` | `facts`, `preview`, `gesture.value`, ETA on the embedded `job` | No ETA steps, no preview, empty gesture list |
+| A10 Reassign | `candidate.id`, `fee_note`, `current_rider.meta` | `rider_id`, `pay_note`, `summary`/`detail`, plus `tell_options` | Candidates unselectable; no fee sentence; no "who gets told" |
+| A12 Pause | `live_counts.waiting`, `consequences`, `can_pause` | `impact`, `impact_note`, `audit` | **Threw** `Cannot read properties of undefined (reading 'waiting')`; the route's error boundary swallowed the screen |
+
+A11 Offer cascade was already correct and needed no change.
+
+**Rule that follows:** when wiring a delivery screen, read the field names off
+`delivery/presenters.py` or the view in `delivery/admin_views.py` and pin the
+normalizer to them. Do not infer them from the board, from the frontend's own
+type, or from what the field "should" be called.
+
+### 11.2 The rider-app backend — built, and the app rewired to it
+
+**This section used to say these endpoints 404ed. They no longer do.** All 27
+are implemented and tested, and `ayp-ride` has been rewired from the guessed
+contract it was written against to the real one. The endpoint spec is
+[`rider-app-backend-contract.md`](./rider-app-backend-contract.md); the
+mismatches that had to be closed were:
+
+| App called | Server actually has |
+|---|---|
+| `auth/resend/` with `{ phone_number }` | `{ request_id }` |
+| `auth/verify/` with `{ phone_number, code }` | `{ request_id, code }` |
+| `apply/` with `phone_number`, `ghana_card_number`, `dispatch_scope`, `referral_code` | `request_id` + vehicle fields; none of those four |
+| `vehicle_type: "motorbike"` | `"motorcycle"` |
+| `ride/<id>/advance | handover | problem | location/` | `rides/<id>/advance | delivered | problem/`, and `ping/` (the rider's position, not a ride's) |
+| `/v1/delivery/riders/<id>/documents/` | `/v1/rider/documents/` — the first is the **hub's**, and a rider is 403ed |
+| `drivers_licence`, `number_plate`, document `slot` front/back | `licence`, `vehicle_photo`, one row per kind |
+| `/v1/rider/shifts/` (did not exist) | now exists |
+| `earnings/<id>/confirm-received/` | `payouts/<job_id>/confirm-received/` |
+| `payouts/request/` with `{ amount_ghs }` | `{ note }` — there is no partial withdrawal |
+| `availability/` with `{ dispatch_scope }` | silently ignored; scope is not rider-settable |
+| fare `base_fare_ghs`/`per_minute_ghs`/`net_to_rider_ghs` | `lines[]` + `net_ghs`, frozen on the job at pricing time |
+| `/v1/rider/me/` read at the top level | the profile is `data.rider` |
+
+Four endpoints were added **to the server** rather than worked around in the
+app, because the app's shape was the better design:
+
+- `POST rides/<id>/advance/` — the server picks the next stage. An app holding
+  its own copy of the state machine is an app one release behind every change
+  to it.
+- `POST rides/<id>/problem/` — board 21. Raises an incident and says
+  `ride_still_yours: true`, because dropping the bag from a rider's hands would
+  leave a customer waiting with nobody carrying it.
+- `GET shifts/` — shift history.
+- `POST payouts/<job_id>/confirm-received/` — the rider answering the
+  pharmacy's claim that it paid them (§8.3). Without it the pharmacy's word is
+  the only record, and a rider who was never paid has nowhere to say so.
+
+Two things in this document are **described but not built**, and the app now
+says so on the screen rather than offering a control with nothing behind it:
+
+1. **§6.1, a rider widening their own pool.** There is no `dispatch_scope`
+   field; it is derived from the rider's pool and served read-only with a note.
+2. **A masked relay number for the customer.** There is no relay service, so
+   the customer's own line is sent with `is_relay_number: false`, and the
+   customer is shown the rider's real number with `is_masked: false` (§11.3).
+3. **The board's free "internet call".** There is no voice service. A button
+   labelled *"Free, inside AYP. Neither of you sees the other's number"* that
+   dialled an unmasked line would be a lie told at the exact moment somebody
+   checks whether they can trust it, so C1 offers a `tel:` link instead.
+4. **A rider chat.** C1's "Message instead" has nothing behind it; the slot
+   shows the handover code rather than opening a dead thread.
+
+### 11.3 The customer's three screens (C1–C3)
+
+Mounted at `/api/v1/customer/delivery/`, namespace `delivery_customer`, served
+from `delivery/customer_views.py`. Keyed by **order id**, never delivery-job id:
+a customer knows their order and has never seen a `DLV-…` reference. Each view
+scopes by `order__user`, so another customer's order id **404s rather than
+403s** — a 403 would confirm the order exists.
+
+| Board | Route | Endpoint |
+|---|---|---|
+| C1 · Track your delivery | `/delivery/:orderId` | `GET tracking/<order_id>/` |
+| C2 · Handover code | `/delivery/:orderId/code` | `GET code/<order_id>/` |
+| C3 · Rate & tip the rider | `/delivery/:orderId/rate` | `GET` + `POST rate/<order_id>/` |
+
+Four decisions are baked into these payloads:
+
+1. **The code is masked until the rider is at the door** (`handover.revealed`
+   follows `status >= at_the_door`). A code visible from the moment the order is
+   placed is a code that gets read out over the phone to whoever rings claiming
+   to be the rider — the one thing it exists to prevent.
+2. **The rating is immediate; the tip is not money.** The order is already paid,
+   so a tip is a *second charge*, and nothing in this platform collects it yet.
+   `DeliveryRating.tip_state` is `pending`, no rider ledger moves, and the
+   served `outcomes` tell the customer plainly that it has not been charged.
+   Do not restore the board's "lands in his wallet" copy.
+3. **Re-rating replaces.** A customer who cools off an hour later is telling the
+   truth too. The rider's score is **recomputed from the rows** (`Avg(stars)`),
+   never nudged by a delta, because a delta cannot undo a re-rate. A tip already
+   `paid` cannot be changed and the endpoint says so on the field.
+4. **Three stars or under sets `needs_ops_review`**, and it stays set on an
+   upgrade — a change from 1 to 4 is itself worth a human reading.
+
+The fridge row on C2's checklist only appears on a cold-chain order. Asking a
+customer to check the temperature of a box of paracetamol trains them to tick
+without reading. Nothing on that checklist is posted back: a tick box the
+customer fills in their own interest is a prompt, not evidence.
+
+Tests: `delivery.tests_delivery_screens.CustomerDeliveryScreensTests` (12) and
+`tests/e2e/customer-delivery-screens.spec.ts` (8).
+
+### 11.4 H2's late line — "Tell the customer"
+
+`POST /api/v1/pharmacy/delivery/rides/<pk>/tell-customer/` (GET for the
+reasons, the facts and a preview). A branch sees a bag running late before
+anyone else does, and the board puts the action on the late line itself.
+
+**It carries no gesture.** The admin's A9 screen can refund the delivery fee or
+credit the next order; a branch cannot, because *the customer pays the platform
+for delivery, never the pharmacy* (§ "The customer always pays the platform").
+Posting `gesture` to this endpoint does not honour it — the serializer has no
+such field — and the GET serves a `gesture_note` that tells the pharmacist why
+the button is not there rather than leaving them to wonder.
+
+Also fixed in the same pass: the way-out panel's widen button said "Offer again
+on a wider radius" while the board names the radius. `hub_ride_row` now serves
+`widen_label` from `DispatchSettings.widened_radius_km`, so the button cannot
+claim 10 km after someone moves the dial.
+
+Tests: `delivery.tests_delivery_screens.HubTellCustomerTests` (5) and
+`tests/e2e/pharmacy-delivery-hub-rides.spec.ts` (3).
 
 ## 12. Open questions for the backend
+
+**Closed since this list was written.** *Does a rider ever collect at the door?*
+No — prepaid only, and §8 now says so outright.
 
 1. Who stores the documents — Cloudinary, S3, Django media? Signed-URL TTL?
 2. Is `platform_fee_percent` applied to gross *including surge*? Tips are
    settled (§7.2); surge is not. The frontend shows whatever is served, but the
-   two must not drift.
+   two must not drift. **Under §7.0 this becomes sharper: is the fee taken
+   before or after the multipliers?** The two differ by the whole surge.
 3. Does confirming a branch delivery (§8.2) create a row in the existing
    pharmacy settlement batch, or a separate rider-delivery settlement?
 4. Can one rider serve two pharmacies? The model implies one `pharmacy_id`; the
    pool makes multi-pharmacy plausible.
 5. Is `rider` promoted out of `CUSTOMER_ROLES` into its own role group, and does
    a rider's JWT work against this repo's origin at all? (It should not need to.)
+6. **(§7.0)** Is the per-minute component charged on the quoted duration or the
+   actual one? The pipeline says quoted; the freeze needs to know which.
+7. **(§13)** Does a bonus accrue to the same ledger as a delivery fee, and does
+   it settle on the pool path even for a rider whose deliveries were branch
+   jobs? A bonus is platform money either way, so the answer is probably yes —
+   but it must be stated, not assumed.
+8. **(§15)** Do pricing zones reuse the heat map's `DeliveryZone` rows
+   (migration `delivery/0008`, 16 regions + 82 towns), or does a pricing zone
+   need its own geometry? Reusing them is cheaper and keeps one vocabulary.
+
+
+---
+
+## 13. Incentives — (amended, specified, not built)
+
+There is **no incentive mechanic on this platform**. §7.2 names "express
+bonuses" as a distinct earnings category and nothing anywhere creates one. Bolt,
+Yango, Uber and VaMijo all run bonus ladders in Accra; a rider choosing between
+apps on a Friday evening is choosing between a bonus and no bonus.
+
+The shape to build, taken from what those apps actually ship:
+
+- **Peak windows.** Admin-defined periods, by day and hour, optionally by zone
+  (§15). A trip is *counted* toward a bonus only if it falls in one — so
+  "counted" and "completed" are different numbers and both must be served.
+- **A daily ladder.** Tiers on counted trips, each with a GH₵ value:
+  `5–10 → 80`, `11–13 → 130`, `14+ → 200`. The rider sees the rung they are on,
+  highlighted, with how many more to go.
+- **A weekly threshold top-up.** "28 counted trips by Sunday and we top your
+  week's bonuses up to GH₵400" — a floor, not a multiplier, and the thing that
+  keeps a rider on the platform across a bad Tuesday.
+- **A bonus ledger.** Recent days, each with what counted and what paid. A rider
+  who believes they missed a bonus must be able to audit it themselves, or every
+  disputed bonus becomes a support ticket.
+
+Served, never computed on the phone — the ladder's copy, the "5 more to go", the
+window's name. Same rule as §7.1: the wording a rider reads must be the wording
+the backend acted on.
+
+Admin needs the other half: defining windows and ladders, and a **budget
+forecast before activation**. A ladder is an open-ended commitment to pay; an
+admin who cannot see its likely cost before switching it on is guessing with
+the platform's money.
+
+---
+
+## 14. Safety — (amended, specified, not built)
+
+A rider carries prescription medicines, sometimes controlled ones, to addresses
+they do not know, at night, in Accra. This platform currently offers them
+nothing: no SOS, no emergency contact, no way to share a trip, no in-ride
+incident, and no console where an admin would see any of it.
+
+- **A permanent SOS**, on home and in-ride both — top level, not inside Help.
+  It raises a critical incident, notifies a named emergency contact, and carries
+  the rider's live location.
+- **Share my trip** — a link the rider sends to whoever they choose, showing the
+  route and the ETA while it is live and expiring after.
+- **In-ride incident**, distinct from §21's report-a-problem: an SOS is about
+  the rider's safety, a problem is about the bag. `problem/` deliberately does
+  not hand the delivery back (§11.2); an SOS must not be made to carry that
+  meaning.
+- **An admin safety console** — live SOS, open incidents, the trip-share links,
+  and a way to reach the rider.
+
+### 14.1 Calling is unmasked, and the app must say so
+
+There is **no relay service**. `rides/` serves the customer's real line with
+`is_relay_number: false`, and the customer is shown the rider's real number with
+`is_masked: false` (§11.2). That is the honest arrangement and it is already
+flagged in the payload.
+
+**What is missing is on the phone: the app normalizes `is_relay_number` and
+renders nothing.** A rider taps Call with no indication that the number is real
+and that theirs will be too. Until a relay exists, every surface with a call
+button must render that flag — and no button may be labelled with the board's
+"Free, inside AYP. Neither of you sees the other's number", which would be a lie
+told at the moment somebody checks whether they can trust it.
+
+---
+
+## 15. Zones — (amended, partly built)
+
+§7.0's zone pricing, §13's zone windows and the rider demand map all need the
+same object, and **most of it already exists**: migration `delivery/0008` seeds
+`DeliveryZone` with 16 regions at zoom 0 and 82 towns at zoom 1 on a
+Ghana-shaped grid, with slugs like `region-greater-accra` and
+`greater-accra-osu`, served through `GET /api/v1/admin/delivery/heatmap/`.
+
+What it does not yet carry: a **pricing multiplier**, a **peak-window
+attachment**, and a **no-go flag**. Those are columns on a table that is already
+seeded, already drilled through three zoom levels, and already has a screen.
+
+**The demand map is the asymmetry worth closing first.** The admin can see where
+the work is — `cover_basis`, `coverage_note`, the four served slots — and the
+rider, whose income depends on knowing, cannot. The same payload drives both;
+the rider's view needs the hex cells, a surge badge, and named guidance
+("Madina, 5–8 p.m. Fridays"), not a new data source.
+
+A zone-level multiplier is also what retires the manual `surge_step_ghs` press:
+surge today is an admin pressing a button on one job, with a national heat map
+two menu items away that nothing reads.

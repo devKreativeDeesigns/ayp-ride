@@ -32,9 +32,13 @@ import {
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery, useInvalidate } from "@/lib/useApi";
-import { fetchActiveRide, fetchLiveOffers } from "@/lib/riderOffersApi";
-import { fetchEarnings } from "@/lib/riderEarningsApi";
+import { fetchActiveRide, fetchLiveOffers , pingLocation } from "@/lib/riderOffersApi";
+import { fetchEarnings , fetchPerformance } from "@/lib/riderEarningsApi";
 import { setOnline } from "@/lib/riderProfileApi";
+import { DecisionTiles, RouteRail } from "@/components/decision";
+import { SwipeAction } from "@/components/SwipeAction";
+import { QuickActions } from "@/components/QuickActions";
+import { RiderMap } from "@/components/RiderMap";
 
 /** How often the home screen asks for new offers while the rider is online. */
 const OFFER_POLL_MS = 10_000;
@@ -66,6 +70,12 @@ export default function HomeScreen() {
   const offers = offersQuery.data ?? [];
   const summary = earningsQuery.data?.summary ?? null;
 
+  // Board 09's fourth figure. Served with its own denominator by
+  // `performance/`; a dash when there is nothing to divide.
+  const performanceQuery = useApiQuery(qk.performance, fetchPerformance);
+  const onTime =
+    performanceQuery.data?.metrics.find((metric) => metric.key === "on_time")?.value ?? "—";
+
   // Only surface an error when everything failed — one flaky call must not
   // blank a screen that is otherwise working.
   const allFailed = Boolean(offersQuery.error && rideQuery.error && earningsQuery.error);
@@ -78,6 +88,15 @@ export default function HomeScreen() {
     offersQuery.reload();
     rideQuery.reload();
     earningsQuery.reload();
+  };
+
+  /**
+   * Fire-and-forget: a dropped ping is not worth a message on the rider's
+   * screen, and the next fix is ten seconds away. The failure that matters —
+   * location switched off entirely — is shown on the map itself.
+   */
+  const sendPing = (position: { latitude: number; longitude: number; accuracy_m?: number }) => {
+    void pingLocation(api, position);
   };
 
   const toggle = async () => {
@@ -118,6 +137,22 @@ export default function HomeScreen() {
 
         {error ? <ErrorCard message={error} onRetry={reloadAll} /> : null}
 
+        {/*
+          Board 09 is a map with a sheet over it. This is the map — gated on
+          `extra.androidMapsConfigured`, because without a key the Android Maps
+          SDK aborts the app rather than failing soft.
+
+          Each fix is pinged to `/v1/rider/ping/` while the rider is online.
+          That endpoint has existed since the first commit with **no callers**,
+          so the dispatcher has been routing on a last-known position that was
+          never sent and the customer's tracking map had nothing to follow.
+        */}
+        <RiderMap
+          pickup={ride?.pickup.coordinates ?? offers[0]?.pickup.coordinates ?? null}
+          dropoff={ride?.dropoff.coordinates ?? null}
+          onPosition={online ? sendPing : undefined}
+        />
+
         {/* The paperwork gate. A rider blocked here can see exactly why. */}
         {blockedOnDocuments ? (
           <Card style={{ borderColor: t.warn, backgroundColor: t.warnTint }}>
@@ -130,15 +165,37 @@ export default function HomeScreen() {
           </Card>
         ) : null}
 
-        {/* Expiry warning, 30 days out — before it becomes a block. */}
+        {/*
+          Expiry warning, 30 days out — before it becomes a block.
+
+          Each row renders the server's own `label`. This used to build the
+          sentence here out of `kind`, `expires_on` and `days_left`, which put a
+          raw enum and an ISO date in front of the rider and let this app's
+          wording drift from the wording the backend acted on. Contract §4.3:
+          render the served string. `days_left` is a number, not copy, so it
+          stays — as the pill, where it is legible at a glance.
+        */}
         {profile?.offer_eligibility.expiring_soon.length ? (
-          <Card>
-            <CardTitle>Something is about to expire</CardTitle>
+          <Card style={{ borderColor: t.warn }}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <CardTitle>Something is about to expire</CardTitle>
+              <Pill label="ACTION NEEDED" tone="warn" />
+            </Row>
             {profile.offer_eligibility.expiring_soon.map((d) => (
-              <Body key={d.kind}>
-                {`${d.kind.replace(/_/g, " ")} expires ${d.expires_on} — ${d.days_left} days left.`}
-              </Body>
+              <Row key={d.kind} style={{ justifyContent: "space-between" }}>
+                <Body style={{ flex: 1 }}>{d.label || d.kind.replace(/_/g, " ")}</Body>
+                {d.days_left === null ? null : (
+                  <Pill label={`${d.days_left}D`} tone={d.days_left <= 7 ? "bad" : "warn"} />
+                )}
+              </Row>
             ))}
+            {/*
+              The consequence, which the board states and this screen did not.
+              It describes this platform's own rule (contract §4.3 — offers stop
+              on expiry), so it is app copy rather than a served verdict being
+              reinvented.
+            */}
+            <MetaLabel>OFFERS STOP THE DAY A DOCUMENT EXPIRES</MetaLabel>
             <SecondaryButton label="Upload a new one" onPress={() => router.push("/documents")} />
           </Card>
         ) : null}
@@ -146,34 +203,64 @@ export default function HomeScreen() {
         <Card>
           <Row style={{ justifyContent: "space-between" }}>
             <View style={{ gap: 3 }}>
+              {/* The board's own two headlines, word for word. */}
               <CardTitle>{online ? "Online · listening" : "You're offline"}</CardTitle>
               <MetaLabel>
-                {profile?.dispatch_scope_label?.toUpperCase() ||
+                {profile?.shift_label?.toUpperCase() ||
+                  profile?.dispatch_scope_label?.toUpperCase() ||
                   profile?.dispatch_scope.toUpperCase()}
               </MetaLabel>
             </View>
-            <Pill label={online ? "ONLINE" : "OFFLINE"} tone={online ? "ok" : "idle"} />
+            {/*
+              Board 09's `statusDot`/`statusChip`: a dot that is grey offline
+              and green otherwise, beside the state in words.
+            */}
+            <Row gap={6}>
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 8,
+                  backgroundColor: online ? t.ok : t.faint,
+                }}
+              />
+              <Pill label={online ? "ONLINE" : "OFFLINE"} tone={online ? "ok" : "idle"} />
+            </Row>
           </Row>
 
           <Divider />
 
+          {/* The board's four figures: LIVE · TRIPS · NET GH₵ · ON TIME. */}
           <Row gap={0}>
             <StatTile value={String(offers.length)} label="LIVE" tone={offers.length ? "ok" : "idle"} />
+            <StatTile value={summary ? `${summary.delivery_count}` : "0"} label="TRIPS" />
             <StatTile value={summary?.available_ghs ?? "0.00"} label="NET GH₵" />
-            <StatTile
-              value={summary ? `${summary.delivery_count}` : "0"}
-              label="TRIPS TODAY"
-            />
+            {/*
+              On-time is served by `performance/` with its own denominator, so
+              it is read, never derived. A dash when the server has nothing to
+              say beats a confident 100% on no deliveries.
+            */}
+            <StatTile value={onTime} label="ON TIME" />
           </Row>
 
-          <PrimaryButton
-            label={toggling ? "One moment…" : online ? "Go offline" : "Go online"}
-            onPress={() => void toggle()}
-            loading={toggling}
+          {/*
+            The board draws a swipe here, not a button: "Swipe to go online" /
+            "Swipe up here to go offline". Going online is a commitment to pick
+            up a bag, and a control a rider can brush with a thumb in a pocket
+            is the wrong control for it.
+          */}
+          <SwipeAction
+            label={online ? "Swipe to go offline" : "Swipe to go online"}
+            busyLabel="One moment…"
+            busy={toggling}
             disabled={blockedOnDocuments}
             tone={online ? "neutral" : "brand"}
+            onConfirm={() => void toggle()}
           />
         </Card>
+
+        {/* Board 09's four-item quick-actions grid, with its own tints. */}
+        <QuickActions />
 
         {ride ? (
           <Card>
@@ -215,24 +302,23 @@ export default function HomeScreen() {
                 {offer.is_express ? <Pill label="EXPRESS" tone="warn" /> : null}
               </Row>
 
-              <Row style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-                <View style={{ gap: 2, flexShrink: 1 }}>
-                  <CardTitle>{offer.pickup.pharmacy_name}</CardTitle>
-                  <MetaLabel>{`${offer.pickup.distance_km} KM AWAY · ${offer.pickup.ready_label.toUpperCase()}`}</MetaLabel>
-                </View>
-                <View style={{ alignItems: "flex-end" }}>
-                  <Body style={{ color: t.ink, fontSize: t.fontSize.heading }}>
-                    {`GH₵${offer.fare.net_ghs}`}
-                  </Body>
-                  <MetaLabel>NET</MetaLabel>
-                </View>
-              </Row>
+              <DecisionTiles
+                netGhs={offer.fare.net_ghs}
+                surgeLabel={offer.includes_surge ? "Surge included" : undefined}
+                pickupMinutes={null}
+                pickupKm={offer.pickup.distance_km}
+                tripLabel={`${offer.dropoff.distance_km} km · due ${offer.dropoff.promised_label}`}
+              />
 
               <Divider />
-              <Body>{offer.dropoff.address}</Body>
-              <MetaLabel>
-                {`${offer.dropoff.distance_km} KM · DUE ${offer.dropoff.promised_label}`}
-              </MetaLabel>
+
+              <RouteRail
+                pickupLabel="Pick up"
+                pickupAddress={offer.pickup.pharmacy_name || offer.pickup.address}
+                dropoffLabel="Drop off"
+                dropoffAddress={offer.dropoff.address}
+                footnote={offer.pickup.ready_label}
+              />
 
               <PrimaryButton
                 label="See details"

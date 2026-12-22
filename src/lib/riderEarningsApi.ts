@@ -24,8 +24,19 @@
  * `available_ghs`: the platform has already paid that out and cannot pay it
  * twice.
  */
-import { asCount, asDict, asFlag, asList, asNullableText, asText, type Dict } from "@/lib/riderShape";
+import {
+  asCount,
+  asDict,
+  asDictOrNull,
+  asFlag,
+  asList,
+  asNullableText,
+  asObjectList,
+  asText,
+  type Dict,
+} from "@/lib/riderShape";
 import { normalizeFare, type FareBreakdown, type OfferSource } from "@/lib/riderOffersApi";
+import { normalizeIncentiveBoard, type IncentiveBoard } from "@/lib/riderIncentivesApi";
 import { request, type Fetchers, type Result } from "@/lib/request";
 
 /**
@@ -111,6 +122,55 @@ function normalizePeriod(raw: unknown): EarningsPeriod {
   };
 }
 
+/**
+ * Board 15's "WHERE IT CAME FROM" — the three categories the design splits
+ * earnings into, and the one place they are named together.
+ *
+ * **Served, not summed here.** Adding up `rows` to get these would be the app
+ * doing arithmetic on money, which is the rule this repo repeats: the rider,
+ * the counter and the admin must read one set of figures. A payload that does
+ * not break it out renders nothing, and `has_breakdown` says which it is — an
+ * honest blank beats three totals this app invented.
+ *
+ * **These three names were guessed, and the guess was wrong.** This module
+ * read `delivery_fees_ghs` / `express_bonus_ghs` against a backend that now
+ * serves `delivery_ghs` / `bonus_ghs`, which is exactly the silent failure
+ * CLAUDE.md names: a wrong name yields `undefined`, falls through to a
+ * default, and renders a confident GH₵ 0.00 with nothing flagged. Here it was
+ * caught only because `has_breakdown` would have stayed false forever and the
+ * donut would never have drawn. The names below are the served ones, checked
+ * against `delivery/rider_views.py`'s `_summary`.
+ *
+ * `bonus_ghs` is every approved and accrued bonus, not express specifically —
+ * the incentive engine (contract §6a) pays a ladder and a weekly top-up, and
+ * neither is tied to express.
+ */
+export type EarningsSources = {
+  delivery_ghs: string;
+  tips_ghs: string;
+  bonus_ghs: string;
+  total_ghs: string;
+  note: string;
+  has_breakdown: boolean;
+};
+
+function normalizeSources(raw: unknown): EarningsSources {
+  const o = asDict(raw);
+  return {
+    delivery_ghs: asText(o.delivery_ghs, "0.00"),
+    tips_ghs: asText(o.tips_ghs, "0.00"),
+    bonus_ghs: asText(o.bonus_ghs, "0.00"),
+    total_ghs: asText(o.total_ghs, "0.00"),
+    note: asText(o.note),
+    // Present only when the server actually sent one of the three. The key
+    // existing with zeroes is not a breakdown; it is an absence.
+    has_breakdown:
+      o.delivery_ghs !== undefined ||
+      o.tips_ghs !== undefined ||
+      o.bonus_ghs !== undefined,
+  };
+}
+
 export type EarningsSummary = {
   /** Requestable now: pool-path net the platform owes this rider. */
   available_ghs: string;
@@ -122,6 +182,7 @@ export type EarningsSummary = {
   tips_ghs: string;
   delivery_count: number;
   note: string;
+  sources: EarningsSources;
 };
 
 export type EarningsBoard = {
@@ -167,6 +228,7 @@ export function fetchEarnings(f: Fetchers): Promise<Result<EarningsBoard>> {
           tips_ghs: asText(s.tips_ghs, "0.00"),
           delivery_count: asCount(s.delivery_count),
           note: asText(s.note),
+          sources: normalizeSources(s.sources),
         },
         week_series: {
           labels: asList<string>(series.labels),
@@ -198,6 +260,18 @@ export type PerformanceMetric = {
   tone: "ok" | "warn" | "bad";
 };
 
+/**
+ * Board 16's star bars.
+ *
+ * Both the share and the count, because the bar is drawn from the share and
+ * the count is what a rider argues with. One 2★ out of 148 is "1%", and a
+ * rider who only sees "1%" cannot tell whether that is one rating or fifteen.
+ */
+export type RatingBreakdown = {
+  total: number;
+  rows: { stars: number; count: number; percent: number }[];
+};
+
 export type PerformanceBoard = {
   window_days: number;
   metrics: PerformanceMetric[];
@@ -209,6 +283,21 @@ export type PerformanceBoard = {
     expired: number;
     note: string;
   };
+  rating_breakdown: RatingBreakdown;
+  /**
+   * "What customers tap most", counted. Free-form from the customer app and
+   * counted as it comes — a chip this backend has never heard of is still
+   * something a customer tapped.
+   */
+  tags: { rows: { label: string; count: number }[]; note: string };
+  /** The most recent rating that came with words, or nothing. */
+  latest_review: { stars: number; note: string; when_label: string } | null;
+  /**
+   * The bonus board, served here as well as at `incentives/` so board 16 can
+   * draw the streak without a second request. `program` is null when no
+   * campaign runs — see `riderIncentivesApi`.
+   */
+  incentives: IncentiveBoard;
   note: string;
 };
 
@@ -219,6 +308,11 @@ export function fetchPerformance(f: Fetchers): Promise<Result<PerformanceBoard>>
     (data) => {
       const o = asDict(data);
       const offers = asDict(o.offers);
+      const breakdown = asDict(o.rating_breakdown);
+      const tags = asDict(o.tags);
+      // Null is the honest answer: nobody has written words yet. An empty
+      // quote card drawn from a defaulted object is a review that never was.
+      const review = asDictOrNull(o.latest_review);
       return {
         window_days: asCount(o.window_days, 30),
         metrics: asList<PerformanceMetric>(o.metrics),
@@ -229,6 +323,32 @@ export function fetchPerformance(f: Fetchers): Promise<Result<PerformanceBoard>>
           expired: asCount(offers.expired),
           note: asText(offers.note),
         },
+        rating_breakdown: {
+          total: asCount(breakdown.total),
+          rows: asObjectList(breakdown.rows, (raw) => {
+            const row = asDict(raw);
+            return {
+              stars: asCount(row.stars),
+              count: asCount(row.count),
+              percent: asCount(row.percent),
+            };
+          }),
+        },
+        tags: {
+          rows: asObjectList(tags.rows, (raw) => {
+            const row = asDict(raw);
+            return { label: asText(row.label), count: asCount(row.count) };
+          }),
+          note: asText(tags.note),
+        },
+        latest_review: review
+          ? {
+              stars: asCount(review.stars),
+              note: asText(review.note),
+              when_label: asText(review.when_label),
+            }
+          : null,
+        incentives: normalizeIncentiveBoard(o.incentives),
         note: asText(o.note),
       };
     },
@@ -421,27 +541,48 @@ export function fetchPayoutBoard(f: Fetchers): Promise<Result<PayoutBoard>> {
 }
 
 /**
- * "Please pay me what has accrued."
+ * "Please pay me what has accrued" — or a part of it.
  *
- * This **does not move money** — it puts the rider on the next batch an admin
- * runs. The amount is the server's, not the rider's: there is no partial
- * withdrawal, so there is nothing to type but a note. Promising payment inside
- * a tap would be a promise the platform cannot keep.
+ * This **does not move money**: it puts the rider on the next batch an admin
+ * runs. Nothing here promises payment inside a tap, because the platform
+ * cannot keep that promise.
+ *
+ * `amountGhs` is **optional**, and omitting it asks for everything owed — which
+ * is what board 17's big button does. A figure, when given, is a **string**,
+ * never a float: GH₵ arithmetic is decimal, and a partial payout is the exact
+ * place where a float's last cent becomes somebody's missing cent.
+ *
+ * An over-ask is refused by the server with the payable figure **in the served
+ * message**, so the screen renders the refusal rather than pre-checking it
+ * against a stale balance.
  */
-export function requestPayout(f: Fetchers, note?: string): Promise<Result<{
+export function requestPayout(
+  f: Fetchers,
+  body: { note?: string; amountGhs?: string } = {},
+): Promise<Result<{
   reference: string;
   requested_ghs: string;
+  /** Everything owed, before this ask. */
+  payable_ghs: string;
+  /** What stays behind — served, so the app never subtracts money itself. */
+  remaining_ghs: string;
   delivery_count: number;
   note: string;
 }>> {
   return request(
-    () => f.post("/v1/rider/payouts/request/", note ? { note } : {}),
+    () =>
+      f.post("/v1/rider/payouts/request/", {
+        ...(body.note ? { note: body.note } : {}),
+        ...(body.amountGhs ? { amount_ghs: body.amountGhs } : {}),
+      }),
     "Could not request your payment.",
     (data) => {
       const o = asDict(data);
       return {
         reference: asText(o.reference),
         requested_ghs: asText(o.requested_ghs, "0.00"),
+        payable_ghs: asText(o.payable_ghs, "0.00"),
+        remaining_ghs: asText(o.remaining_ghs, "0.00"),
         delivery_count: asCount(o.delivery_count),
         note: asText(o.note),
       };

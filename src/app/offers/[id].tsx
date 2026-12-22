@@ -16,7 +16,6 @@ import {
   Body,
   Card,
   CardTitle,
-  Divider,
   ErrorCard,
   Loading,
   MetaLabel,
@@ -28,13 +27,33 @@ import {
   SecondaryButton,
 } from "@/components/kit";
 import { FareBreakdownCard } from "@/components/FareBreakdownCard";
+import { Countdown, DecisionTiles, ReasonPicker, RouteRail } from "@/components/decision";
+import { SwipeAction } from "@/components/SwipeAction";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
 import { acceptOffer, declineOffer, fetchLiveOffers } from "@/lib/riderOffersApi";
 
+/**
+ * Board 10's five decline reasons, with the board's own ink for each.
+ *
+ * The backend takes `{ reason? }` as free text, so there is no served list to
+ * render here and no enum to match — which makes these labels the one place in
+ * the app where the wording is ours. They are therefore the board's verbatim,
+ * not a rewrite: the admin reads these strings back when tuning the pool, and a
+ * reason the rider did not actually pick is worse than no reason at all.
+ */
+const DECLINE_REASONS = [
+  { value: "too_far", label: "Too far from me", ink: "info" },
+  { value: "already_carrying", label: "Already carrying an order", ink: "magenta" },
+  { value: "vehicle_problem", label: "Vehicle problem", ink: "danger" },
+  { value: "taking_a_break", label: "Taking a break", ink: "amber" },
+  { value: "pay_too_low", label: "Pay is too low for the distance", ink: "teal" },
+] as const;
+
+type DeclineReason = (typeof DECLINE_REASONS)[number]["value"];
+
 export default function OfferDetailScreen() {
-  const t = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { api } = useRiderAuth();
@@ -42,6 +61,9 @@ export default function OfferDetailScreen() {
   const { data: offers, error, loading, reload } = useApiQuery(qk.offers, fetchLiveOffers);
 
   const [takenBy, setTakenBy] = useState("");
+  const t = useTheme();
+  const [declining, setDeclining] = useState(false);
+  const [reason, setReason] = useState<DeclineReason | null>(null);
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -62,6 +84,21 @@ export default function OfferDetailScreen() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  /**
+   * The offer's whole window, so the countdown bar is full when it arrives.
+   * A hardcoded 30 would show a 45-second offer two-thirds empty on its first
+   * frame, and `offer_timeout_seconds` is an admin setting that moves.
+   */
+  const window = (() => {
+    if (offer?.expires_at && offer.offered_at) {
+      const span = Math.round(
+        (Date.parse(offer.expires_at) - Date.parse(offer.offered_at)) / 1000,
+      );
+      if (Number.isFinite(span) && span > 0) return span;
+    }
+    return Math.max(1, offer?.seconds_left ?? 1);
+  })();
 
   const seconds = (() => {
     if (!offer) return null;
@@ -101,7 +138,10 @@ export default function OfferDetailScreen() {
   const decline = async () => {
     if (!offer) return;
     setBusy(true);
-    await declineOffer(api, offer.id);
+    // The label, not the code: the admin reads this string, and the backend
+    // stores `reason` as free text rather than validating an enum.
+    const label = DECLINE_REASONS.find((r) => r.value === reason)?.label;
+    await declineOffer(api, offer.id, label);
     setBusy(false);
     router.back();
   };
@@ -146,47 +186,134 @@ export default function OfferDetailScreen() {
           {offer.is_cold_chain ? <Pill label="COLD CHAIN" tone="info" /> : null}
         </Row>
 
+        {/*
+          The decision, in the board's own hierarchy: what it pays beside what
+          it costs to reach, equal weight. This screen used to put the fare at
+          the bottom inside the breakdown and the pickup distance in a meta
+          line, so the two numbers a rider actually trades off were nowhere
+          near each other.
+        */}
+        <DecisionTiles
+          netGhs={offer.fare.net_ghs}
+          /* The served chip, not a composed one. "Surge included" said that
+             there was one and not what it was worth; `surge_label` carries the
+             figure, and the sentence under the card says why there is one at
+             all — on this platform that reason is never "busy area". */
+          surgeLabel={offer.surge_label || undefined}
+          /* Minutes, finally. Distance alone is not a decision: 3 km across
+             Nsawam Road at 5pm is not 3 km (teardown R3). Null when the
+             position needed to work it out is missing, and the tile then shows
+             the distance by itself rather than a guessed minute. */
+          pickupMinutes={offer.pickup_eta_minutes}
+          pickupKm={offer.pickup.distance_km}
+          tripLabel={
+            offer.trip_duration_minutes !== null
+              ? `${offer.dropoff.distance_km} km · ${offer.trip_duration_minutes} min · due ${offer.dropoff.promised_label}`
+              : `${offer.dropoff.distance_km} km trip · due ${offer.dropoff.promised_label}`
+          }
+        />
+
+        {/* Why the fare is raised, in the backend's words. Kept under the
+            tiles rather than inside the chip because it is a sentence about
+            this job's history — nobody has taken it — and a rider reading it
+            is being told the bag has been going round for a while. */}
+        {offer.surge_reason ? (
+          <Body style={{ fontSize: t.fontSize.small, color: t.warnDeep }}>
+            {offer.surge_reason}
+          </Body>
+        ) : null}
+
         {seconds !== null ? (
-          <Row style={{ justifyContent: "space-between" }}>
-            <MetaLabel color={t.muted}>OFFER MOVES ON IN</MetaLabel>
-            <Body style={{ color: seconds <= 10 ? t.bad : t.ink, fontSize: t.fontSize.title }}>
-              {`${seconds}s`}
-            </Body>
-          </Row>
+          <Countdown seconds={seconds} total={window} label="Offer moves on in" />
         ) : null}
       </Card>
 
       <Card>
-        <CardTitle>Collect from</CardTitle>
-        <Body style={{ color: t.ink }}>{offer.pickup.pharmacy_name}</Body>
-        <Body>{offer.pickup.address}</Body>
-        <MetaLabel>
-          {`${offer.pickup.distance_km} KM AWAY · ${offer.pickup.ready_label.toUpperCase()}`}
-        </MetaLabel>
-
-        <Divider />
-
-        <CardTitle>Deliver to</CardTitle>
-        <Body style={{ color: t.ink }}>{offer.dropoff.address}</Body>
-        {offer.dropoff.area ? <Body>{offer.dropoff.area}</Body> : null}
-        <MetaLabel>
-          {`${offer.dropoff.distance_km} KM · DUE ${offer.dropoff.promised_label}`}
-        </MetaLabel>
+        <RouteRail
+          pickupLabel={`Collect · ${offer.pickup.distance_km} km away`}
+          pickupAddress={
+            offer.pickup.pharmacy_name
+              ? `${offer.pickup.pharmacy_name} — ${offer.pickup.address}`
+              : offer.pickup.address
+          }
+          dropoffLabel="Deliver to"
+          dropoffAddress={
+            offer.dropoff.area
+              ? `${offer.dropoff.address}, ${offer.dropoff.area}`
+              : offer.dropoff.address
+          }
+          footnote={offer.pickup.ready_label}
+        />
       </Card>
 
       <FareBreakdownCard fare={offer.fare} />
 
-      <View style={{ gap: 9 }}>
-        <PrimaryButton
-          label={busy ? "One moment…" : `Accept · GH₵${offer.fare.net_ghs}`}
-          onPress={() => void accept()}
-          loading={busy}
-          disabled={seconds === 0}
-        />
-        <Row gap={9}>
-          <SecondaryButton label="Decline" onPress={() => void decline()} disabled={busy} />
-        </Row>
-      </View>
+      {declining ? (
+        /*
+          Board 10's declined state. Declining asks why — not to police the
+          rider, but because the pool is tuned from these answers, and the
+          board says so in the subtitle rather than leaving a rider to guess
+          what the question is for.
+        */
+        <Card>
+          <CardTitle>Why are you declining?</CardTitle>
+          <Body>
+            Honest answers tune the pool. Declines never cut your pay — three in a row only
+            pauses offers for 10 minutes.
+          </Body>
+          <ReasonPicker
+            options={DECLINE_REASONS.map((r) => ({
+              value: r.value,
+              label: r.label,
+              // Resolved against the theme, not baked in: the dark boards
+              // re-tint every one of these.
+              ink: r.ink === "danger" ? t.bad : t.reasonInk[r.ink],
+            }))}
+            selected={reason}
+            onSelect={setReason}
+          />
+          <PrimaryButton
+            label={busy ? "Sending…" : "Send and keep listening"}
+            onPress={() => void decline()}
+            disabled={busy || reason === null}
+          />
+          <SecondaryButton
+            label="Take the request after all"
+            onPress={() => {
+              setDeclining(false);
+              setReason(null);
+            }}
+            disabled={busy}
+          />
+        </Card>
+      ) : (
+        <View style={{ gap: 9 }}>
+          {/*
+            Board 10 draws "Swipe to accept", not a button. Accepting commits a
+            rider to crossing Accra for this bag; it is not something a thumb
+            should be able to do by brushing the screen in a pocket.
+          */}
+          <SwipeAction
+            label={`Swipe to accept · GH₵${offer.fare.net_ghs}`}
+            busy={busy}
+            disabled={seconds === 0}
+            onConfirm={() => void accept()}
+          />
+          <SecondaryButton
+            label="Decline this request"
+            onPress={() => setDeclining(true)}
+            disabled={busy}
+          />
+          {/*
+            Board 11's own sentence. A rider who thinks declining costs them
+            money takes jobs they should not, so the rule is stated where the
+            decision is made rather than buried in Help.
+          */}
+          <MetaLabel>
+            DECLINING IS FREE. THREE DECLINES IN A ROW PAUSES OFFERS FOR 10 MINUTES.
+          </MetaLabel>
+        </View>
+      )}
     </Screen>
   );
 }

@@ -7,10 +7,12 @@
  * sequence and a client-side guess would let a rider mark a bag collected
  * before the pharmacy released it.
  *
- * The map and turn-by-turn are the next piece; see the build queue in CLAUDE.md.
+ * The map and in-app turn-by-turn are the next piece; see the build queue in
+ * CLAUDE.md. Until then each leg hands off to the rider's own maps app rather
+ * than leaving them to copy an address out of the screen.
  */
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Body,
@@ -31,8 +33,37 @@ import { FareBreakdownCard } from "@/components/FareBreakdownCard";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
-import { advanceRide, type ActiveRide } from "@/lib/riderOffersApi";
+import { advanceRide, pingLocation, type ActiveRide } from "@/lib/riderOffersApi";
+import { RiderMap } from "@/components/RiderMap";
+import { StageRail } from "@/components/decision";
 import { fetchActiveRide } from "@/lib/riderOffersApi";
+
+/**
+ * Hands the leg off to whatever maps app the rider actually trusts.
+ *
+ * Board 12 draws turn-by-turn inside the app and that is still the plan, but a
+ * ride screen with no way to navigate is a dead end on the one screen where a
+ * rider cannot afford one. `react-native-maps` is installed and unimported, so
+ * in-app navigation is a real piece of work; this is the honest interim and it
+ * stays afterwards — Bolt ships its own navigation and still keeps this button.
+ *
+ * The universal Google Maps URL opens the Maps app when it is installed and the
+ * browser when it is not, on both platforms, with no new dependency. Coordinates
+ * win over the address string: an Accra address is frequently not geocodable,
+ * and the server already sends a point when it has one.
+ */
+function openDirections(
+  coordinates: { latitude: number; longitude: number } | null,
+  address: string,
+) {
+  const destination = coordinates
+    ? `${coordinates.latitude},${coordinates.longitude}`
+    : address.trim();
+  if (!destination) return;
+  void Linking.openURL(
+    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`,
+  );
+}
 
 export default function ActiveRideScreen() {
   const t = useTheme();
@@ -114,36 +145,50 @@ export default function ActiveRideScreen() {
         </Row>
 
         {/* The 4-dot progress rail from the board's `steps` loop. */}
-        {ride.steps.length ? (
-          <Row gap={6}>
-            {ride.steps.map((step) => (
-              <View key={step.key} style={{ flex: 1, gap: 4 }}>
-                <View
-                  style={{
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor: step.done || step.current ? t.brand.blue : t.divider,
-                  }}
-                />
-                <MetaLabel color={step.current ? t.brand.blue : t.faint}>
-                  {step.label.toUpperCase()}
-                </MetaLabel>
-              </View>
-            ))}
-          </Row>
-        ) : null}
+        {/*
+          The stage rail, now the shared one. It used to paint a done step and
+          the step in progress the same blue, so "where am I" needed the label
+          underneath to answer it. Board 09's `steps` loop gives the step in
+          progress its own amber — `theme.stage.current` — which is deliberately
+          not `signal.warn`: nothing is wrong with a step in progress, and
+          borrowing the warning amber would teach a rider to read amber as a
+          problem on every other screen.
+        */}
+        <StageRail steps={ride.steps} />
       </Card>
+
+      {/*
+        Board 12's map. On a live ride the position matters most — this is the
+        bag the customer is tracking — so the ping runs here regardless of the
+        online flag.
+      */}
+      <RiderMap
+        pickup={ride.pickup.coordinates}
+        dropoff={ride.dropoff.coordinates}
+        height={240}
+        onPosition={(position) => void pingLocation(api, position)}
+      />
 
       <Card>
         <CardTitle>Collect from</CardTitle>
         <Body style={{ color: t.ink }}>{ride.pickup.pharmacy_name}</Body>
         <Body>{ride.pickup.address}</Body>
+        <SecondaryButton
+          label="Navigate to pickup"
+          onPress={() => openDirections(ride.pickup.coordinates, ride.pickup.address)}
+          disabled={!ride.pickup.coordinates && !ride.pickup.address}
+        />
 
         <Divider />
 
         <CardTitle>Deliver to</CardTitle>
         <Body style={{ color: t.ink }}>{ride.dropoff.address}</Body>
         {ride.dropoff.area ? <Body>{ride.dropoff.area}</Body> : null}
+        <SecondaryButton
+          label="Navigate to drop-off"
+          onPress={() => openDirections(ride.dropoff.coordinates, ride.dropoff.address)}
+          disabled={!ride.dropoff.coordinates && !ride.dropoff.address}
+        />
       </Card>
 
       <Card>
@@ -152,6 +197,7 @@ export default function ActiveRideScreen() {
         <Row gap={9}>
           <SecondaryButton
             label="Call"
+            disabled={!ride.customer.phone_number}
             onPress={() =>
               ride.customer.phone_number &&
               void Linking.openURL(`tel:${ride.customer.phone_number}`)
@@ -162,8 +208,21 @@ export default function ActiveRideScreen() {
             onPress={() => router.push({ pathname: "/ride/[id]/chat", params: { id: ride.id } })}
           />
         </Row>
-        <MetaLabel>
-          THIS IS A RELAY NUMBER — THE CUSTOMER NEVER SEES YOUR LINE, AND YOU NEVER SEE THEIRS
+        {/*
+          This caption used to be hardcoded: "THIS IS A RELAY NUMBER — THE
+          CUSTOMER NEVER SEES YOUR LINE, AND YOU NEVER SEE THEIRS." The server
+          sends `is_relay_number: false`, because **there is no relay service**
+          (contract §14.1, backend contract §7). So the app was asserting the
+          opposite of what it had been told, at the one moment a rider checks
+          whether the platform can be trusted with their number.
+
+          Render the flag. When a relay exists the payload will say so and this
+          same line will become true without a release.
+        */}
+        <MetaLabel color={ride.customer.is_relay_number ? undefined : t.warn}>
+          {ride.customer.is_relay_number
+            ? "RELAYED — THE CUSTOMER NEVER SEES YOUR LINE, AND YOU NEVER SEE THEIRS"
+            : "THIS IS THE CUSTOMER'S OWN NUMBER, AND THEY SEE YOURS. THERE IS NO RELAY YET."}
         </MetaLabel>
       </Card>
 

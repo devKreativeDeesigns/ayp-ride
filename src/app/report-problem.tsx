@@ -6,7 +6,7 @@
  * form means nothing is ever triaged.
  */
 import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { Linking, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Body,
@@ -15,10 +15,12 @@ import {
   ErrorCard,
   MetaLabel,
   PrimaryButton,
+  Row,
   Screen,
   ScreenHeader,
   SecondaryButton,
 } from "@/components/kit";
+import { ReasonPicker } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import {
@@ -33,7 +35,39 @@ import {
  * screen invents comes back as a 400 the rider cannot act on, which is the
  * worst possible answer to "I do not feel safe".
  */
-const REASONS = RIDE_PROBLEM_REASONS;
+/**
+ * The served enum, with board 21's ink for each.
+ *
+ * The codes are the backend's and are not negotiable — it validates against
+ * exactly these (`RIDE_PROBLEM_REASONS`). The colours are the board's, matched
+ * by meaning rather than by position, so an accident is the board's red
+ * wherever it appears and a code problem is the pool magenta it uses on the
+ * handover screen.
+ */
+type ReasonInkKey = "info" | "teal" | "amber" | "magenta" | "slate" | "danger";
+
+const REASON_INK: Record<string, ReasonInkKey> = {
+  customer_unreachable: "info",
+  wrong_address: "teal",
+  bag_not_ready: "amber",
+  vehicle_trouble: "slate",
+  accident: "danger",
+  unsafe: "danger",
+  other: "magenta",
+};
+
+/**
+ * The two that mean a rider may be hurt or in danger. Picking one puts the
+ * phone numbers above the form: a report is read by an agent in minutes, and
+ * minutes is the wrong unit for an accident.
+ */
+const URGENT: string[] = ["accident", "unsafe"];
+
+/** Ghana's national emergency number. */
+const EMERGENCY_PHONE = "112";
+const OPS_PHONE = "+233302000000";
+
+
 
 export default function ReportProblemScreen() {
   const t = useTheme();
@@ -97,38 +131,57 @@ export default function ReportProblemScreen() {
     );
   }
 
+  const reasons = RIDE_PROBLEM_REASONS.map((r) => {
+    const key = REASON_INK[r.code] ?? "slate";
+    return {
+      value: r.code,
+      label: r.label,
+      ink: key === "danger" ? t.bad : t.reasonInk[key],
+    };
+  });
+
   return (
     <Screen>
       <ScreenHeader title="Report a problem" subtitle="Tell us what happened and we will step in." />
 
       {error ? <ErrorCard message={error} /> : null}
 
-      <Card>
-        <CardTitle>What is wrong?</CardTitle>
-        {REASONS.map((r) => {
-          const active = reason === r.code;
-          return (
-            <View
-              key={r.code}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
-              onTouchEnd={() => setReason(r.code)}
-              style={{
-                borderRadius: t.radius.card,
-                borderWidth: 1.5,
-                borderColor: active ? t.brand.blue : t.border,
-                backgroundColor: active ? (t.mode === "dark" ? "#10243A" : "#F2F8FF") : t.surface,
-                padding: 12,
-              }}
-            >
-              <Body style={{ color: t.ink }}>{r.label}</Body>
+      {/*
+        Board 21's urgent state. It appears the moment the rider says they have
+        had an accident or that it is not safe, and it appears *above* the form
+        because a form is the wrong thing to be filling in at that point.
+      */}
+      {reason && URGENT.includes(reason) ? (
+        <Card style={{ backgroundColor: t.badTint, borderColor: t.badBorder }}>
+          <CardTitle>Anyone hurt? Call first.</CardTitle>
+          <MetaLabel color={t.muted}>AMBULANCE 112 · AYP OPS ANSWERS 24/7</MetaLabel>
+          <Row gap={9}>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                label="Call 112"
+                tone="danger"
+                onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)}
+              />
             </View>
-          );
-        })}
+            <View style={{ flex: 1 }}>
+              <SecondaryButton
+                label="Call ops"
+                onPress={() => void Linking.openURL(`tel:${OPS_PHONE}`)}
+              />
+            </View>
+          </Row>
+        </Card>
+      ) : null}
+
+      <Card>
+        <MetaLabel color={t.muted}>WHAT WENT WRONG?</MetaLabel>
+        {/* The shared picker, so this list and the offer decline list behave
+            identically — both are "pick one, then send". */}
+        <ReasonPicker options={reasons} selected={reason} onSelect={setReason} />
       </Card>
 
       <Card>
-        <MetaLabel color={t.muted}>ANYTHING ELSE (OPTIONAL)</MetaLabel>
+        <MetaLabel color={t.muted}>TELL OPS WHAT HAPPENED</MetaLabel>
         <TextInput
           value={detail}
           onChangeText={setDetail}

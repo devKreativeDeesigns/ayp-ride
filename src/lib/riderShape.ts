@@ -59,6 +59,23 @@ export function asMoney(value: unknown): string {
   return "0.00";
 }
 
+/**
+ * A list whose **elements** are normalized too.
+ *
+ * `asList<SomeObject>(raw)` is a cast: it guarantees an array and nothing about
+ * what is in it. That is fine for a list of strings and quietly unsafe for a
+ * list of objects, because the screen then maps over it and reads `.label` off
+ * whatever arrived — `undefined` if the element is a string, and a throw if it
+ * is `null`. A thin payload is supposed to render an empty state, not crash a
+ * render; that is the whole point of this module.
+ *
+ * So anything rendered row by row — fare lines, stage steps, ride events, the
+ * documents about to expire — goes through here with its own normalizer.
+ */
+export function asObjectList<T>(value: unknown, normalize: (item: unknown) => T): T[] {
+  return (Array.isArray(value) ? value : []).map(normalize);
+}
+
 /** Fills the named keys with `[]` when they are absent or not arrays. */
 export function withLists<T>(value: unknown, keys: string[]): T {
   const o = { ...asDict(value) };

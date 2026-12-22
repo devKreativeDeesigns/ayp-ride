@@ -15,7 +15,16 @@
  * The **handover is not an advance**: finishing needs the customer's 4-digit
  * code, so it keeps `rides/<id>/delivered/` to itself.
  */
-import { asCount, asDict, asFlag, asList, asNullableText, asText, type Dict } from "@/lib/riderShape";
+import {
+  asCount,
+  asDict,
+  asFlag,
+  asList,
+  asNullableText,
+  asObjectList,
+  asText,
+  type Dict,
+} from "@/lib/riderShape";
 import { request, type Fetchers, type Result } from "@/lib/request";
 
 /**
@@ -26,7 +35,33 @@ import { request, type Fetchers, type Result } from "@/lib/request";
  * multiplies the rate card itself they drift by a rounding step — and the
  * rider is the one who thinks they were short-paid. Render what is served.
  */
-export type FareLine = { label: string; value: string };
+export type FareLine = {
+  label: string;
+  /**
+   * A signed decimal string. The platform-fee row arrives **negative**
+   * (`"-2.80"`), because the lines are a sum a rider can add up and reach the
+   * net at the bottom — see `negative`.
+   */
+  value: string;
+  /**
+   * True on a row that is taken off rather than added on.
+   *
+   * Flagged rather than inferred from a leading "-": the card colours this row
+   * and prints a proper minus sign, and sniffing the string for a hyphen is
+   * how a formatting change in the backend silently turns a deduction into an
+   * addition on the phone.
+   */
+  negative: boolean;
+};
+
+function normalizeFareLine(raw: unknown): FareLine {
+  const o = asDict(raw);
+  return {
+    label: asText(o.label),
+    value: asText(o.value),
+    negative: asFlag(o.negative),
+  };
+}
 
 export type FareBreakdown = {
   /**
@@ -37,6 +72,24 @@ export type FareBreakdown = {
   lines: FareLine[];
   gross_ghs: string;
   platform_fee_ghs: string;
+  /**
+   * The percentage the fee above was taken at, **frozen on the delivery**.
+   *
+   * Not today's rate card: an admin who moves the pool rate must not change
+   * what last week's delivery appears to have been worth. "0.00" on a job
+   * priced before the split landed, and the card then prints "Platform fee"
+   * with no percentage rather than a wrong one.
+   */
+  platform_fee_percent: string;
+  /**
+   * `platform`, `pharmacy`, or empty while nobody has accepted the job.
+   *
+   * Which of the two rates applied, and therefore the first thing anyone
+   * adjudicating a short-pay claim needs. Contract §7.
+   */
+  fee_basis: string;
+  /** Why this rate and not the other one, in the rider's own words. Served. */
+  fee_basis_label: string;
   surge_ghs: string;
   /** Tips are the rider's in full — the platform fee never touches one. */
   tip_ghs: string;
@@ -56,9 +109,12 @@ export type FareBreakdown = {
 export function normalizeFare(raw: unknown): FareBreakdown {
   const o = asDict(raw);
   return {
-    lines: asList<FareLine>(o.lines),
+    lines: asObjectList(o.lines, normalizeFareLine),
     gross_ghs: asText(o.gross_ghs, "0.00"),
     platform_fee_ghs: asText(o.platform_fee_ghs, "0.00"),
+    platform_fee_percent: asText(o.platform_fee_percent, "0.00"),
+    fee_basis: asText(o.fee_basis),
+    fee_basis_label: asText(o.fee_basis_label),
     surge_ghs: asText(o.surge_ghs, "0.00"),
     tip_ghs: asText(o.tip_ghs, "0.00"),
     net_ghs: asText(o.net_ghs, "0.00"),
@@ -124,7 +180,53 @@ export type RiderOffer = {
   dropoff: OfferDropoff;
   fare: FareBreakdown;
   includes_surge: boolean;
+
+  /**
+   * Minutes to the pickup, and minutes for the trip itself.
+   *
+   * Teardown R3: **distance alone is not a decision.** Three kilometres across
+   * Nsawam Road at 5 p.m. is not three kilometres, and until these were served
+   * the card could only show a number that did not answer the question the
+   * rider was actually asking. Both come from the dispatcher's own speed model
+   * — the same one that ranks the chain — so the app never estimates a time.
+   *
+   * Null when the position needed to work it out is missing. The tile then
+   * shows the distance alone rather than a guessed minute.
+   */
+  pickup_eta_minutes: number | null;
+  trip_duration_minutes: number | null;
+
+  /** What was added to the rider's net, over the normal fee. "0.00" if none. */
+  surge_ghs: string;
+  /**
+   * Why there is a surge, in a sentence.
+   *
+   * On this platform it is never "busy area" and never a time of day: an admin
+   * pressed "add a surge and offer it again" because nobody had taken the bag.
+   * The served wording says exactly that, which is also the honest signal that
+   * this job has been going round for a while.
+   */
+  surge_reason: string;
+  /** The same fact at chip length, for the badge inside the fare tile. */
+  surge_label: string;
+
+  /** When the job was posted — the board's "4 mins ago". */
+  posted_at: string;
+  /** `offered` here; `open_board` on a board job. One renderer takes both. */
+  claim_mode: string;
 };
+
+/**
+ * A served minute count, or null.
+ *
+ * Null and zero are different answers — "we could not work it out" against
+ * "it is next door" — so a missing value must not collapse to 0 the way
+ * `asCount` would. A rider reading "0 min to pickup" on a job across town has
+ * been told something false by a default.
+ */
+function asMinutes(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
 
 function normalizePickup(raw: unknown): OfferPickup {
   const o = asDict(raw);
@@ -166,6 +268,13 @@ export function normalizeOffer(raw: unknown): RiderOffer {
     dropoff: normalizeDropoff(o.dropoff),
     fare: normalizeFare(o.fare),
     includes_surge: asFlag(o.includes_surge),
+    pickup_eta_minutes: asMinutes(o.pickup_eta_minutes),
+    trip_duration_minutes: asMinutes(o.trip_duration_minutes),
+    surge_ghs: asText(o.surge_ghs, "0.00"),
+    surge_reason: asText(o.surge_reason),
+    surge_label: asText(o.surge_label),
+    posted_at: asText(o.posted_at),
+    claim_mode: asText(o.claim_mode, "offered"),
   };
 }
 
@@ -187,10 +296,28 @@ export function fetchLiveOffers(f: Fetchers): Promise<Result<RiderOffer[]>> {
  * Treat 409 as a normal outcome with its own copy, never as an error to
  * apologise for — losing a race is routine, and the rider should just see the
  * next offer.
+ *
+ * ## Why the idempotency key
+ *
+ * A rider accepts on a phone, on Accra 4G, often while moving. The accept can
+ * leave and its response never come back. Without a key the retry is a second,
+ * indistinguishable accept, and the app cannot tell "my first one never
+ * arrived" from "another rider won" — both look like 409. The rider is then
+ * told they lost a race they actually won, and the bag sits assigned to them
+ * on a screen that says it is gone.
+ *
+ * The key is `(rider, offer)` — one rider accepting one offer is the same
+ * intent however many times it is sent, so a double tap and a network retry
+ * collapse to the same key. It carries **no clock and no random part**, which
+ * is what makes it stable across retries. The server may ignore the header
+ * today; sending it is what makes the retry safe to add later, and it costs
+ * nothing now.
  */
 export function acceptOffer(f: Fetchers, offerId: string): Promise<Result<ActiveRide>> {
   return request<ActiveRide>(
-    () => f.post(`/v1/rider/offers/${offerId}/accept/`),
+    () => f.post(`/v1/rider/offers/${offerId}/accept/`, undefined, {
+      "Idempotency-Key": `rider-accept:${offerId}`,
+    }),
     "Could not accept that offer.",
     normalizeActiveRide,
   );
@@ -220,12 +347,32 @@ export type RideStage =
 
 export type RideStep = { key: RideStage; label: string; done: boolean; current: boolean };
 
+function normalizeRideStep(raw: unknown): RideStep {
+  const o = asDict(raw);
+  return {
+    key: asText(o.key, "assigned") as RideStage,
+    label: asText(o.label),
+    done: asFlag(o.done),
+    current: asFlag(o.current),
+  };
+}
+
 export type RideEvent = {
   label: string;
   detail: string;
   state: "done" | "warn" | "todo";
   time_label: string;
 };
+
+function normalizeRideEvent(raw: unknown): RideEvent {
+  const o = asDict(raw);
+  return {
+    label: asText(o.label),
+    detail: asText(o.detail),
+    state: asText(o.state, "todo") as RideEvent["state"],
+    time_label: asText(o.time_label),
+  };
+}
 
 export type ActiveRide = {
   id: string;
@@ -281,7 +428,7 @@ export function normalizeActiveRide(raw: unknown): ActiveRide {
     source_label: asText(o.source_label),
     stage: (asText(o.stage, "assigned") as RideStage),
     stage_label: asText(o.stage_label),
-    steps: asList<RideStep>(o.steps),
+    steps: asObjectList(o.steps, normalizeRideStep),
     can_advance: asFlag(o.can_advance),
     advance_label: asText(o.advance_label),
     needs_handover_code: asFlag(o.needs_handover_code),
@@ -304,7 +451,7 @@ export function normalizeActiveRide(raw: unknown): ActiveRide {
       note: asText(customer.note),
     },
     fare: normalizeFare(o.fare),
-    events: asList<RideEvent>(o.events),
+    events: asObjectList(o.events, normalizeRideEvent),
   };
 }
 

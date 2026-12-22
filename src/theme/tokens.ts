@@ -54,6 +54,12 @@ export const palette = {
 export const brand = {
   /** AYP RIDE blue. Primary actions, the online state, the route line. */
   blue: "#0087F8",
+  /**
+   * Text and icons **on** a brand fill. White in both themes, because the fill
+   * is the same blue in both — a surface colour here would read as dark ink on
+   * dark blue the moment the rider switches to dark.
+   */
+  onBrand: "#FFFFFF",
   /** Gradient partner for blue (135deg, blue → deep). */
   blueDeep: "#1C3FFD",
   blueDeeper: "#0A2E8F",
@@ -106,6 +112,99 @@ export const signal = {
     bad: "#FF6B7A",
     badTint: "#2E1518",
     badBorder: "#5A2630",
+  },
+} as const;
+
+/**
+ * The ride's stage rail, board 09's `steps` loop.
+ *
+ * Three states and two text colours, taken from the board's own logic block:
+ * a done step is brand blue, the step in progress is amber, the rest are grey.
+ * The amber is **not** `signal.warn` — nothing is wrong with a step in
+ * progress, and borrowing the warning colour for it would teach a rider to
+ * read amber as a problem on every other screen.
+ */
+export const stage = {
+  light: {
+    done: "#0087F8",
+    current: "#FFB020",
+    todo: "#E4E8EF",
+    labelOn: "#343D4C",
+    labelOff: "#A8B0BC",
+  },
+  dark: {
+    done: "#0087F8",
+    current: "#FFB020",
+    todo: "#22304A",
+    labelOn: "#EAF0F8",
+    labelOff: "#6F7F99",
+  },
+} as const;
+
+/**
+ * Categories that appear as money on more than one board, so the colour means
+ * the same thing wherever a rider sees it.
+ *
+ * `tip` is the pool magenta's ink — board 15 draws a tip row in it, and a tip
+ * is the one line with no platform fee on it (contract §7.2). `express` is the
+ * payout teal of board 09's quick-actions grid.
+ */
+export const category = {
+  light: {
+    delivery: "#0087F8",
+    deliveryTint: "#E8F4FE",
+    tip: "#9A1FB8",
+    tipTint: "#FBE9FE",
+    express: "#046E96",
+    expressTint: "#E3F3FA",
+    payout: "#0E8A47",
+    payoutTint: "#E6F7EE",
+    /** The selected pill in board 15's period switcher. */
+    selected: "#ECEFF3",
+  },
+  dark: {
+    delivery: "#0087F8",
+    deliveryTint: "#102234",
+    tip: "#EFA2FF",
+    tipTint: "#2A1030",
+    express: "#5BC8FF",
+    expressTint: "#0E2430",
+    payout: "#2FD27E",
+    payoutTint: "#102B22",
+    selected: "#22304A",
+  },
+} as const;
+
+/**
+ * Category inks for a list of reasons — boards 10 (decline), 20 (help topics)
+ * and 21 (report a problem) all tint each row so the list is scannable by
+ * colour before it is read.
+ *
+ * These are **theme-dependent**, which is why they are tokens and not literals
+ * in the screens: the D-series boards re-tint every one of them for dark
+ * (`#0067C4` → `#5BC8FF`, `#8A5A00` → `#FFB84D`, and so on). Hard-coding the
+ * light values, as these screens did, made six rows unreadable the moment a
+ * rider switched to dark.
+ *
+ * The danger ink is deliberately **not** here: the dark report-problem board
+ * keeps `#B01226` on a `#2E1518` field, which is barely legible and reads as an
+ * oversight in that board rather than a decision. Danger comes from `bad`,
+ * which the D-series lifts to `#FF6B7A` for exactly this reason.
+ */
+export const reasonInk = {
+  light: {
+    info: "#0067C4",
+    teal: "#046E96",
+    amber: "#8A5A00",
+    magenta: "#9A1FB8",
+    slate: "#343D4C",
+  },
+  dark: {
+    info: "#5BC8FF",
+    teal: "#00AFF0",
+    amber: "#FFB84D",
+    magenta: "#EFA2FF",
+    slate: "#9FB0C8",
   },
 } as const;
 
@@ -204,6 +303,9 @@ export function themeFor(mode: ThemeMode) {
     mode,
     ...palette[mode],
     ...signal[mode],
+    stage: stage[mode],
+    category: category[mode],
+    reasonInk: reasonInk[mode],
     brand,
     fontSize,
     fontWeight,
