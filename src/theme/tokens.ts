@@ -30,7 +30,26 @@ export const palette = {
     divider: "#F0F2F6",
     /** Card and input borders. */
     border: "#D9DEE6",
-    borderSoft: "#E8EDF3",
+    /**
+     * The card border on every phone board.
+     *
+     * Counted across all 37 boards: **84 uses of `#E8EAEE`** against **8 of
+     * `#E8EDF3`**, the value this token used to carry. `#E8EAEE` is on sixteen
+     * boards; `#E8EDF3` is on three, and on two of those it is a minority next
+     * to `#E8EAEE` on the same board.
+     *
+     * An earlier version of this note claimed `#E8EDF3` was "on no board".
+     * That was wrong — it is on board 09, which is the board the home screen
+     * was rebuilt from. The change still stands on the count; the reason given
+     * for it did not.
+     */
+    borderSoft: "#E8EAEE",
+    /**
+     * The tab bar's top rule and an app bar's bottom rule. A third, lighter
+     * border value, and genuinely distinct from `borderSoft` — the boards use
+     * it only where a bar meets the canvas.
+     */
+    hair: "#E2E6EC",
   },
   dark: {
     canvas: "#121B2B",
@@ -44,6 +63,7 @@ export const palette = {
     divider: "#22304A",
     border: "#2A3850",
     borderSoft: "#22304A",
+    hair: "#22304A",
   },
 } as const;
 
@@ -62,8 +82,82 @@ export const brand = {
   onBrand: "#FFFFFF",
   /** Gradient partner for blue (135deg, blue → deep). */
   blueDeep: "#1C3FFD",
+  /**
+   * The app bar, and every blue hero: board 10's own three-stop gradient,
+   * **dark end first**.
+   *
+   * The direction is not decoration. A two-stop `blue → blueDeep` bar puts the
+   * light end under the title, where `onBrandMuted` measures 2.9:1 and even
+   * pure white only reaches 3.6:1 — below the 4.5:1 floor for the 11px meta
+   * lines these bars all carry. Reverse these stops and every blue bar in the
+   * app quietly fails contrast again.
+   *
+   * **The bar must not show the whole ramp, and that is the other half of it.**
+   * Running the navy first fixes the *title*, and for a while this note
+   * claimed 5.7–7.1:1 "across the four bars" on the strength of it. That was
+   * true of the title and false of everything under it. Where the ramp
+   * reaches its third stop the fill is `#0087F8`, and there:
+   *
+   * | over `#0087F8`        | white  | `onBrandMuted` |
+   * |-----------------------|--------|----------------|
+   * | the bare gradient     | 3.61:1 | 2.89:1         |
+   * | a white-glass tile    | 2.96:1 | 2.37:1         |
+   *
+   * So every 9px caps label in `BarTiles`, every glass chip and every second
+   * line that ran long was failing — on twelve screens, because this is the
+   * shared bar. `AppBar` therefore draws the gradient with its end point
+   * **past the bottom of the bar** (`y2` 1.8, same direction), so the
+   * brightest the fill ever gets on screen is 67% along the ramp. Measured at
+   * that worst point: white **5.93:1**, `onBrandMuted` **4.75:1**. Shortening
+   * `y2` back towards 1 puts the cyan edge back on screen and takes the small
+   * type under the floor with it.
+   */
+  appBar: ["#0A2E8F", "#1C3FFD", "#0087F8"] as const,
+  /** Where the middle stop sits. */
+  appBarMidStop: 0.58,
+  /**
+   * Meta text on a brand fill — the second line under an app bar's title.
+   * Not `muted`: that is ink for a white card and vanishes on blue.
+   */
+  onBrandMuted: "#D6E8FF",
+  /**
+   * Controls that sit **on** a brand fill: a back button, a "mark all read",
+   * the track of a segmented control, a stat tile in the bar. White at low
+   * **Dark at low alpha, not white.** These read as glass either way, but the
+   * ink on them is white, and a white veil lightens the fill underneath: on
+   * the gradient's bright end a white-glass tile took white type from 3.61:1
+   * down to **2.96:1**, so the tile was actively making its own label harder
+   * to read than the bare bar would have. Darkening instead takes it up — at
+   * the gradient's worst visible point white measures **7.52:1** on `glass`
+   * and **8.61:1** on `glassRaised`, and the navy end reaches 13:1.
+   *
+   * One consequence worth keeping: `glassRaised` is the *pressed* state, and
+   * being darker than `glass` it now reads as the control being pushed in
+   * rather than lit up — which is what pressing something is.
+   *
+   * `glassLine` stays white. A pale hairline on a dark fill is the high
+   * contrast edge; inverting it too would erase the border.
+   */
+  glass: "rgba(8,16,32,0.18)",
+  glassRaised: "rgba(8,16,32,0.28)",
+  glassLine: "rgba(255,255,255,0.30)",
   blueDeeper: "#0A2E8F",
   blueMid: "#1E70EB",
+  /**
+   * Blue ink for a 10px label on a pale blue tint — the `info` tone.
+   *
+   * `brand.blue` on `#E8F4FE` measures **3.23:1**, so the chip that is meant
+   * to be the calmest thing on a card was the hardest to read on it. This is
+   * **5.03:1** on the same tint. The signal palette still has no info *pair*,
+   * which is why this lives with the brand blues it is darkened from.
+   */
+  blueInk: "#0067C4",
+  /**
+   * Its dark-theme partner, for the same label on `#10243A`: **7.08:1**, where
+   * `blueInk` would be dark ink on a dark tint. Same convention as
+   * `cyanSoftDark` and `poolSoftDark`.
+   */
+  blueSoftDark: "#56B5FF",
   /** Cyan accent — speed, express. */
   cyan: "#00AFF0",
   cyanSoft: "#8FE0FF",
@@ -91,10 +185,24 @@ export const brand = {
  *   bad   #B01226 (52 uses) on #FFECEE, with #FFCDD4 as its border
  *
  * Dark values come from the D-series boards.
+ *
+ * **`*Deep` is the ink for a 10px caps label on that colour's own tint.** The
+ * primaries are drawn by the boards at larger sizes; set in a `Pill` or a
+ * `MetaLabel` they measure, on their own tints:
+ *
+ *   ok   #0E8A47 on #E6F7EE → **3.98:1**
+ *   warn #B06F00 on #FFF4E0 → **3.76:1**
+ *   info #0087F8 on #E8F4FE → **3.23:1**
+ *
+ * all under the 4.5:1 floor that a 10px label is held to. The deep partners
+ * measure 5.72, 5.44 and 5.03 on the same tints. `warnDeep` was already here
+ * because the design itself draws both ambers; `okDeep` is derived the same
+ * way — the primary darkened until it clears the floor, not a new hue.
  */
 export const signal = {
   light: {
     ok: "#0E8A47",
+    okDeep: "#0A6E39",
     okTint: "#E6F7EE",
     warn: "#B06F00",
     warnDeep: "#8A5A00",
@@ -104,7 +212,11 @@ export const signal = {
     badBorder: "#FFCDD4",
   },
   dark: {
+    // On #102B22 the primary already measures 7.65:1, so the dark theme needs
+    // no darker partner — the name is kept so a screen can ask for the deep
+    // ink in either theme without branching.
     ok: "#2FD27E",
+    okDeep: "#2FD27E",
     okTint: "#102B22",
     warn: "#F0B03C",
     warnDeep: "#C98A1E",
@@ -216,10 +328,18 @@ export const fontSize = {
   body: 12,
   bodyLg: 13,
   label: 14,
+  /** A figure in an app bar's glass tile. */
+  labelLg: 16,
   title: 15,
   titleLg: 17,
   heading: 18,
   headingLg: 19,
+  /** An app bar's title on a screen that also carries a back button. */
+  headingXl: 20,
+  /** A figure in an app bar's stat tile. */
+  displaySm: 21,
+  /** An app bar's title on a root tab screen (Jobs, Me). */
+  displayMd: 24,
   display: 26,
   displayLg: 30,
 } as const;
@@ -250,15 +370,25 @@ export const radius = {
   xs: 2,
   sm: 6,
   md: 8,
+  /** A status chip. Board 19 draws five of them at this radius. */
+  chip: 9,
   lg: 10,
   xl: 11,
+  /** An icon tile, and the 36x36 chrome buttons in an app bar. */
+  tile: 12,
   pill: 13,
   card: 14,
   cardLg: 15,
   sheet: 16,
   sheetLg: 17,
   panel: 18,
+  /** The route and verification cards on boards 10 and 19. */
+  cardXl: 19,
   panelLg: 20,
+  /** A photo slot, and an app bar's inner glass card. */
+  panelXl: 22,
+  /** A gradient hero's own corner. */
+  hero: 26,
   /** The phone frame itself, and the splash capsule. */
   frame: 28,
 } as const;

@@ -7,6 +7,8 @@
  * a bad phone number. A test that pins the precedence is cheaper than that
  * afternoon.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Platform } from "react-native";
 
 /**
@@ -91,6 +93,33 @@ describe("resolveApiBase", () => {
     const { resolveApiBase, PRODUCTION_API_BASE_URL } = load();
     expect(resolveApiBase(true)).toBe(PRODUCTION_API_BASE_URL);
     expect(resolveApiBase(false)).toBe(PRODUCTION_API_BASE_URL);
+  });
+
+  /**
+   * `app.config.ts` cannot import this module — it is evaluated by Node while
+   * the config is built, and `apiBase.ts` pulls in `react-native` — so it
+   * repeats the production host as a literal. Two copies of one string drift;
+   * this is the thing that notices.
+   */
+  it("publishes the same production origin in the app config", () => {
+    const { PRODUCTION_API_BASE_URL } = load();
+    const configSource = readFileSync(resolve(__dirname, "../app.config.ts"), "utf8");
+    expect(configSource).toContain(`"${PRODUCTION_API_BASE_URL}"`);
+  });
+
+  /**
+   * Rung four. A release built on EAS with no environment variables set has no
+   * `_PROD` in its bundle, and before `extra.apiBaseUrl` existed the config
+   * carried no origin at all — the app reached the hardcoded fallback and
+   * nothing in the built artefact said so.
+   */
+  it("reads expo.extra.apiBaseUrl before the hardcoded fallback", () => {
+    jest.doMock("expo-constants", () => ({
+      __esModule: true,
+      default: { expoConfig: { extra: { apiBaseUrl: "https://staging.example.test" } } },
+    }));
+    expect(load().resolveApiBase(false)).toBe("https://staging.example.test");
+    jest.dontMock("expo-constants");
   });
 
   it("ignores a blank or whitespace value rather than pointing at nothing", () => {

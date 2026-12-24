@@ -3,7 +3,7 @@
  *
  * Two things this screen must say out loud, because the server does:
  *
- * 1. **Saving clears the verification tick.** An admin verified the numbers
+ * 1. **Saving clears the verification tick.** Support verified the numbers
  *    they were shown, and these are different numbers. Keeping the tick
  *    through an edit would be the one way to point a verified rider's wages
  *    somewhere else with nobody looking at it. `change_note` says so, and it
@@ -26,9 +26,8 @@ import {
   Pill,
   PrimaryButton,
   Row,
-  Screen,
-  ScreenHeader,
 } from "@/components/kit";
+import { AppBarScreen } from "@/components/AppBar";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
@@ -38,12 +37,19 @@ import {
   type PayoutAccountKind,
 } from "@/lib/riderEarningsApi";
 
+/** Carried on the bar in both states, so a slow load still says what this is. */
+const SUBTITLE =
+  "Where the platform sends your pool-job earnings. Make sure the name matches your ID, or the transfer will bounce.";
+
 export default function PayoutAccountScreen() {
   const t = useTheme();
   const router = useRouter();
   const { api } = useRiderAuth();
 
-  const { data, error, loading, reload } = useApiQuery(qk.payoutAccounts, fetchPayoutAccounts);
+  const { data, error, loading, refreshing, reload } = useApiQuery(
+    qk.payoutAccounts,
+    fetchPayoutAccounts,
+  );
 
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -90,15 +96,25 @@ export default function PayoutAccountScreen() {
     reload();
   };
 
-  if (loading) return <Screen><Loading label="Loading your account" /></Screen>;
+  if (loading) {
+    return (
+      <AppBarScreen title="Payout account" subtitle={SUBTITLE} onBack={() => router.back()}>
+        <Loading label="Loading your account" />
+      </AppBarScreen>
+    );
+  }
 
   return (
-    <Screen>
-      <ScreenHeader
-        title="Payout account"
-        subtitle="Where the platform sends your pool-job earnings. Make sure the name matches your ID, or the transfer will bounce."
-      />
-
+    /* No tiles. Nothing on this screen is a figure a rider glances at — it is
+       a form, and the one number on it is an account number nobody wants
+       rendered 16px bold on a bar in public. */
+    <AppBarScreen
+      title="Payout account"
+      subtitle={SUBTITLE}
+      onBack={() => router.back()}
+      refreshing={refreshing}
+      onRefresh={reload}
+    >
       {error ? <ErrorCard message={error} onRetry={reload} /> : null}
       {saveError ? <ErrorCard message={saveError} /> : null}
 
@@ -296,6 +312,6 @@ export default function PayoutAccountScreen() {
         tone="neutral"
         onPress={() => router.replace("/payouts/request")}
       />
-    </Screen>
+    </AppBarScreen>
   );
 }

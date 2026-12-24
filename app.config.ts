@@ -18,6 +18,29 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * variables — a build machine has no `.env` (it is gitignored).
  */
 
+/**
+ * The production backend, baked into the config.
+ *
+ * `src/lib/apiBase.ts` already falls back to this string, but the fallback is
+ * the *last* thing it tries and nothing in a built app says which rung it
+ * landed on. Publishing it as `extra.apiBaseUrl` puts the production origin
+ * in the built config, where `npx expo config` and a crash report can both
+ * see it — and gives the resolver a real fourth rung rather than a constant.
+ *
+ * Deliberately **not** read from `EXPO_PUBLIC_API_BASE_URL_PROD` alone: on EAS
+ * the build machine has no `.env`, so an unset variable would otherwise ship
+ * an app config with no origin in it at all.
+ *
+ * Kept as a literal rather than imported from `src/lib/apiBase.ts`: that
+ * module imports `react-native`, which cannot be loaded while the config is
+ * being evaluated by Node. The unit test in `__tests__/apiBase.test.ts` pins
+ * the two together.
+ */
+const PRODUCTION_API_BASE_URL = "https://api.askyourpharmgh.com";
+
+const API_BASE_URL_PROD =
+  process.env.EXPO_PUBLIC_API_BASE_URL_PROD?.trim() || PRODUCTION_API_BASE_URL;
+
 const GOOGLE_MAPS_IOS_API_KEY = process.env.GOOGLE_MAPS_IOS_KEY?.trim();
 const GOOGLE_MAPS_ANDROID_API_KEY = (
   process.env.GOOGLE_MAPS_ANDROID_KEY ?? process.env.GOOGLE_MAPS_ANDROID_API_KEY
@@ -46,6 +69,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     ...config.extra,
+    /**
+     * Rung four of `resolveApiBase`. A release that reaches here has no
+     * `EXPO_PUBLIC_API_BASE_URL` and no `_PROD` in its bundle — an EAS build
+     * with the environment variables unset — and lands on production rather
+     * than on nothing.
+     */
+    apiBaseUrl: API_BASE_URL_PROD,
     /**
      * Without a key the Google Maps SDK aborts the Android app as soon as a
      * map view is created — a blank screen is recoverable, a crash on the home

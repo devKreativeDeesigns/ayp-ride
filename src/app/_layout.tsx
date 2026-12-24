@@ -39,6 +39,70 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * Where a rider belongs, given the session and where they are standing.
+ *
+ * Pulled out of the effect and exported so it can be tested: three separate
+ * routing bugs have shipped from this decision (the splash dead end, the
+ * pending rider bounced to onboarding on every cold start, and the Sign out
+ * that moved nobody), and none of them was catchable without mounting the
+ * app. `null` means "stay where you are".
+ */
+export function nextRoute(
+  phase: "loading" | "signed_out" | "signed_in",
+  status: string | undefined,
+  segments: string[],
+): "/(onboarding)/splash" | "/(auth)/application-status" | "/(rider)/home" | null {
+  if (phase === "loading") return null;
+
+  const group = segments[0];
+  const inAuth = group === "(auth)" || group === "(onboarding)";
+
+  /**
+   * `src/app/index.tsx` — the brand splash, which is the first route of a
+   * cold start and deliberately never navigates itself.
+   *
+   * It has to be named here. `segments` is empty on it, so it is in no
+   * group: it is neither `inAuth` nor anywhere a signed-in rider belongs.
+   * The signed-in branch below used to move a rider only when they were
+   * `inAuth`, so an approved rider restoring a session held on the splash
+   * for ever — a blue screen with the logo and no way out but force-quit.
+   */
+  const onSplash = segments.length === 0;
+
+  /**
+   * `(auth)/application-status` sits in the auth group but it is a
+   * **signed-in** screen: it reads `/v1/rider/auth/status/` with the rider's
+   * own token and offers them Sign out.
+   *
+   * It must therefore be excluded from the signed-out branch. It was not,
+   * and `inAuth` was true on it, so signing out there moved nobody: the
+   * session was cleared, the tokens were gone, and the screen went on
+   * drawing the cached application with its own Sign out button. A pending
+   * rider could press it all afternoon and conclude the button was dead.
+   */
+  const inIntro = inAuth && segments[1] !== "application-status";
+
+  if (phase === "signed_out") {
+    // Boards 01-03 first: the brand splash, then onboarding, then sign-in.
+    // Every screen in the intro can skip straight past the rest, so this is
+    // the only place that sends a signed-out rider into it.
+    return inIntro ? null : "/(onboarding)/splash";
+  }
+
+  // Signed in but still waiting on support: they may look at their
+  // application and upload documents, and nothing else.
+  if (status === "pending" || status === "rejected") {
+    return group === "(auth)" || group === "documents"
+      ? null
+      : "/(auth)/application-status";
+  }
+
+  // Approved, or suspended and entitled to see why: the intro and the
+  // splash are behind them either way.
+  return inAuth || onSplash ? "/(rider)/home" : null;
+}
+
 function SessionRouter() {
   const { phase, profile } = useRiderAuth();
   const segments = useSegments();
@@ -48,40 +112,27 @@ function SessionRouter() {
     if (phase === "loading") return;
     void SplashScreen.hideAsync();
 
-    const group = segments[0];
-    const inAuth = group === "(auth)" || group === "(onboarding)";
-
-    if (phase === "signed_out") {
-      // Boards 01-03 first: the brand splash, then onboarding, then sign-in.
-      // Every screen in the intro can skip straight past the rest, so this is
-      // the only place that sends a signed-out rider into it.
-      if (!inAuth) router.replace("/(onboarding)/splash");
-      return;
-    }
-
-    // Signed in but still waiting on an admin: they may look at their
-    // application and upload documents, and nothing else.
-    if (profile?.status === "pending" || profile?.status === "rejected") {
-      if (group !== "(auth)" && group !== "documents") {
-        router.replace("/(auth)/application-status");
-      }
-      return;
-    }
-
-    if (inAuth) router.replace("/(rider)/home");
+    // `segments` is typed from the route tree and has no empty case, so it
+    // is widened here rather than compared against `0` inside the helper.
+    const where = nextRoute(phase, profile?.status, segments as unknown as string[]);
+    if (where) router.replace(where);
   }, [phase, profile?.status, segments, router]);
 
   return (
     <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
+      <Stack.Screen name="index" />
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(rider)" />
-      <Stack.Screen name="offers" />
-      <Stack.Screen name="ride" />
-      <Stack.Screen name="payouts" />
-      <Stack.Screen name="documents" />
+      {/* Names here are **route names**, not folder names. `offers`, `ride`,
+          `payouts` and `documents` are directories with no `_layout` of their
+          own, so expo-router flattens them into `offers/[id]`,
+          `ride/[id]/index` and so on. Declaring the folder names instead
+          printed four "[Layout children]: No route named …" warnings on every
+          cold start — which is the LogBox toast a rider was seeing over the
+          splash. Only `report-problem` needs an option; the rest inherit the
+          stack's, so they are not listed at all. */}
       <Stack.Screen name="report-problem" options={{ presentation: "modal" }} />
-      <Stack.Screen name="bonuses" />
     </Stack>
   );
 }

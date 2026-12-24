@@ -9,7 +9,7 @@
  * The ladder, the "N more to go", the week's note and the streak label all
  * come back as **strings the server built**. That is not laziness: a bonus the
  * app computes and a bonus the platform pays are two numbers that will
- * disagree the first time an admin edits a rung, and the rider will be the one
+ * disagree the first time support edits a rung, and the rider will be the one
  * who thinks they were short-changed. Same rule as `FareBreakdown` — the app
  * renders the working, it never does the working.
  *

@@ -2,10 +2,16 @@
  * Board 08 · Verify (`AuthOtp.dc.html`).
  *
  * Six slots, a hint row under them, a resend ring that counts down, and the
- * board's own 3×4 keypad — not the system keyboard. The keypad is the board's
- * decision and it is the right one: a rider types this one-handed, often with
- * the phone in the hand that is not holding a crate, and the system number pad
- * covers the slots it is filling.
+ * board's own 3×4 keypad. The keypad is the board's decision and it is a good
+ * one: a rider types this one-handed, often with the phone in the hand that is
+ * not holding a crate.
+ *
+ * It is no longer the *only* way in. The slot row is a real input as well, so
+ * tapping it raises the system keyboard and — the part that matters — lets the
+ * OS fill the code straight from the SMS that just arrived. The pad steps out
+ * of the way while that keyboard is up, because on Android the window resizes
+ * and a pad squeezed into 80px is worse than no pad. Both routes write the
+ * same string through the same rule.
  *
  * The four outcomes of a correct code are all normal — see `verifySignIn`:
  *
@@ -26,7 +32,7 @@
  * render body.
  */
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -37,7 +43,7 @@ import {
   MessageIcon,
   MailIcon,
 } from "@/components/auth/AuthChrome";
-import { CODE_SLOTS, CodeSlots, Keypad, applyKey } from "@/components/CodePad";
+import { CODE_SLOTS, CodeSlots, Keypad, applyKey, cleanCode } from "@/components/CodePad";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { resendCode, verifySignIn } from "@/lib/riderAuthApi";
@@ -97,6 +103,32 @@ export default function VerifyScreen() {
   }, [resendIn]);
 
   const full = code.length === SLOTS;
+
+  /**
+   * The system keyboard's height, if it is up.
+   *
+   * It used to be a boolean, and the pad stood down whenever the keyboard
+   * came up — one input at a time. That is the wrong trade: a rider reading a
+   * code off a text message uses the pad, a rider with the code in their head
+   * types it, and a rider whose autofill put five of six digits in wants to
+   * finish on whichever is in front of them. **Both are live at once**; the
+   * height is used to keep the pad and the button above the keyboard rather
+   * than to hide them.
+   *
+   * `setState` runs from a subscription callback, not from the effect body,
+   * so the React Compiler's `set-state-in-effect` rule is not in play.
+   */
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKeyboard(e.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboard(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
 
   const press = (key: string) => {
     setError("");
@@ -169,7 +201,9 @@ export default function VerifyScreen() {
         : "We could not send the text just now. Try again, or ask the office to call you."
       : full
         ? "Code complete — verify to continue."
-        : `Six digits, valid ten minutes.${byEmail ? " Check your spam folder too." : ""}`;
+        : `Six digits, valid ten minutes. Use the pad below, or tap the boxes for your own keyboard — both work.${
+            byEmail ? " Check your spam folder too." : ""
+          }`;
   const hintTone = error || failedToSend ? "bad" : "idle";
 
   const ring = 88;
@@ -222,7 +256,24 @@ export default function VerifyScreen() {
         </View>
       </AuthHeader>
 
-      <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16, gap: 12 }}>
+      {/* `keyboardShouldPersistTaps="always"` is what makes the two inputs
+          coexist: without it the first tap on the pad is swallowed to dismiss
+          the system keyboard, so a rider mixing the two loses a digit every
+          time they switch. With it the tap reaches the key, the keyboard
+          stays, and both carry on working. */}
+      <ScrollView
+        style={{ flex: 1 }}
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: keyboard,
+          gap: 12,
+        }}
+      >
         <View
           style={{
             padding: 18,
@@ -231,7 +282,18 @@ export default function VerifyScreen() {
             ...t.shadow.card,
           }}
         >
-          <CodeSlots code={code} bad={hintTone === "bad"} />
+          <CodeSlots
+            code={code}
+            bad={hintTone === "bad"}
+            onChangeCode={(next) => {
+              setError("");
+              setCode(cleanCode(next, SLOTS));
+              // The keyboard is **not** dismissed on the sixth digit. It was,
+              // because the CTA sat under it; the screen scrolls and pads for
+              // the keyboard now, so closing it would only take away the
+              // input the rider had chosen in order to fix a typo.
+            }}
+          />
 
           <View
             style={{
@@ -333,8 +395,28 @@ export default function VerifyScreen() {
         </View>
 
         {/* The shared pad: one control for board 08 and board 14, so the pad a
-            rider learns on sign-in is the pad they meet at the doorstep. */}
+            rider learns on sign-in is the pad they meet at the doorstep. It is
+            always here, keyboard or no keyboard. */}
         <Keypad onKey={press} />
+
+        {keyboard > 0 ? (
+          <Pressable
+            onPress={() => Keyboard.dismiss()}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={{ paddingVertical: 8, alignItems: "center" }}
+          >
+            <Text
+              style={{
+                fontFamily: t.fontFamily.montserrat,
+                fontSize: 11,
+                color: t.brand.blue,
+              }}
+            >
+              Hide the keyboard
+            </Text>
+          </Pressable>
+        ) : null}
 
         <View style={{ flex: 1 }} />
 
@@ -369,11 +451,11 @@ export default function VerifyScreen() {
               color: t.muted,
             }}
           >
-            Once the code checks out we will ask for your vehicle, and an admin takes it from
+            Once the code checks out we will ask for your vehicle, and support takes it from
             there.
           </Text>
         ) : null}
-      </View>
+      </ScrollView>
 
       <SafeAreaView edges={["bottom"]} />
     </View>

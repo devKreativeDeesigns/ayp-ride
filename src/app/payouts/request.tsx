@@ -26,6 +26,7 @@
  *   figure in its served message, and the screen renders that.
  */
 import { useState } from "react";
+import { hasMoney } from "@/lib/money";
 import { useRouter } from "expo-router";
 import { TextInput, View } from "react-native";
 import {
@@ -39,11 +40,10 @@ import {
   Pill,
   PrimaryButton,
   Row,
-  Screen,
-  ScreenHeader,
   SecondaryButton,
   type Tone,
 } from "@/components/kit";
+import { AppBarScreen, type AppBarTile } from "@/components/AppBar";
 import { StatusHero } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
@@ -64,7 +64,7 @@ export default function PayoutRequestScreen() {
   const router = useRouter();
   const { api } = useRiderAuth();
 
-  const { data: board, error, reload } = useApiQuery(qk.payouts, fetchPayoutBoard);
+  const { data: board, error, refreshing, reload } = useApiQuery(qk.payouts, fetchPayoutBoard);
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState("");
   /**
@@ -105,19 +105,43 @@ export default function PayoutRequestScreen() {
 
   if (error && !board) {
     return (
-      <Screen>
-        <ScreenHeader title="Request payment" />
+      <AppBarScreen title="Request payment" onBack={() => router.back()}>
         <ErrorCard message={error} onRetry={reload} />
-      </Screen>
+      </AppBarScreen>
     );
   }
 
-  if (!board) return <Screen><Loading label="Loading your payouts" /></Screen>;
+  if (!board) {
+    return (
+      <AppBarScreen title="Request payment" onBack={() => router.back()}>
+        <Loading label="Loading your payouts" />
+      </AppBarScreen>
+    );
+  }
+
+  /*
+   * Two served figures, both already on the card below: what is requestable
+   * and how many deliveries it came from. The branch-path pot is deliberately
+   * **not** a tile — it is not requestable here (contract §8), and a figure in
+   * the bar beside "ready to request" reads as though it were.
+   */
+  const tiles: AppBarTile[] = [
+    { value: `GH₵${board.owed.net_ghs}`, label: "READY" },
+    {
+      value: String(board.owed.deliveries),
+      label: board.owed.deliveries === 1 ? "DELIVERY" : "DELIVERIES",
+    },
+  ];
 
   return (
-    <Screen>
-      <ScreenHeader title="Request payment" subtitle={board.note || undefined} />
-
+    <AppBarScreen
+      title="Request payment"
+      subtitle={board.note || undefined}
+      onBack={() => router.back()}
+      tiles={tiles}
+      refreshing={refreshing}
+      onRefresh={reload}
+    >
       {submitError ? <ErrorCard message={submitError} /> : null}
 
       {sent ? (
@@ -138,9 +162,9 @@ export default function PayoutRequestScreen() {
                behind, and the app must not do that subtraction. */
             `${
               sent.note ||
-              "An admin approves the request, then it joins the next payout batch. You will see it under past batches once it runs."
+              "Support approves the request, then it joins the next payout batch. You will see it under past batches once it runs."
             }${
-              sent.remaining_ghs && sent.remaining_ghs !== "0.00"
+              hasMoney(sent.remaining_ghs)
                 ? ` GH₵${sent.remaining_ghs} stays waiting.`
                 : ""
             }`
@@ -210,10 +234,10 @@ export default function PayoutRequestScreen() {
           </>
         )}
 
-        {/* Said plainly: asking is not being paid. An admin runs the batch, and
+        {/* Said plainly: asking is not being paid. Support runs the batch, and
             the app must not imply a tap moves money. */}
         <Body style={{ fontSize: t.fontSize.small }}>
-          Asking puts you on the next payout batch. It does not send money by itself — an admin
+          Asking puts you on the next payout batch. It does not send money by itself — support
           runs the batch.
         </Body>
       </Card>
@@ -256,7 +280,7 @@ export default function PayoutRequestScreen() {
             <Body>{`${row.delivery_count} ${row.delivery_count === 1 ? "delivery" : "deliveries"}`}</Body>
             <Body style={{ color: t.ink, fontSize: t.fontSize.title }}>{`GH₵${row.net_ghs}`}</Body>
           </Row>
-          {row.tips_ghs !== "0.00" ? (
+          {hasMoney(row.tips_ghs) ? (
             <MetaLabel color={t.ok}>{`INCLUDES GH₵${row.tips_ghs} IN TIPS`}</MetaLabel>
           ) : null}
           {row.paid_at ? <MetaLabel>{`PAID ${row.paid_at.slice(0, 10)}`}</MetaLabel> : null}
@@ -266,6 +290,6 @@ export default function PayoutRequestScreen() {
           {row.skip_reason ? <Body style={{ color: t.warn }}>{row.skip_reason}</Body> : null}
         </Card>
       ))}
-    </Screen>
+    </AppBarScreen>
   );
 }

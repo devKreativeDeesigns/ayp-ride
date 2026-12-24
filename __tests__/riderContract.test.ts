@@ -11,8 +11,13 @@
  * rather than a rider seeing a blank card in Accra.
  */
 import { normalizeAccess, normalizeStart } from "@/lib/riderAuthApi";
+import { hasMoney, isZeroMoney } from "@/lib/money";
 import { normalizeOffer, normalizeActiveRide, normalizeFare } from "@/lib/riderOffersApi";
-import { normalizeRiderProfile } from "@/lib/riderProfileApi";
+import {
+  normalizeDocument,
+  normalizeRiderProfile,
+  normalizeVehicleDocument,
+} from "@/lib/riderProfileApi";
 
 // --- fixtures, as the server sends them -----------------------------------
 
@@ -250,6 +255,25 @@ describe("the rider's own record", () => {
   it("does not invent a pharmacy for a pool rider", () => {
     expect(normalizeRiderProfile(PROFILE).pharmacy).toBeNull();
   });
+
+  /*
+    `rating_label` is the one figure on this payload a screen draws as a
+    headline number, so the two ways it can be "nothing" have to stay
+    distinguishable. "—" is the server saying nobody has rated this rider; ""
+    is the server not having sent the field at all. A default of "—" here
+    would turn a missing field into a confident statement about the rider's
+    ratings, which is the exact failure CLAUDE.md names.
+  */
+  it("keeps the served rating label verbatim, including its own dash", () => {
+    expect(normalizeRiderProfile({ rating_label: "4.2" }).rating_label).toBe("4.2");
+    expect(normalizeRiderProfile({ rating_label: "—" }).rating_label).toBe("—");
+  });
+
+  it("does not invent a rating when the field is absent", () => {
+    expect(normalizeRiderProfile({}).rating_label).toBe("");
+    // Not "5.0", not "New", and not the dash that would claim it was rated.
+    expect(normalizeRiderProfile(PROFILE).rating_label).not.toBe("—");
+  });
 });
 
 describe("what a rider is allowed to do", () => {
@@ -341,5 +365,151 @@ describe("the sign-in code request", () => {
     // `sms_sent` defaults true: an absent flag is not evidence of a failure,
     // and claiming one would send a rider hunting a text that did arrive.
     expect(start.sms_sent).toBe(true);
+  });
+});
+
+// --- documents, both sides -------------------------------------------------
+//
+// Copied from `delivery/presenters.py::rider_document_rows` and from
+// `DeliveryVehicleOptionsView`. A Ghana Card and a licence are **one row with
+// two photographs**, and the field that says so is `two_sided`: a client that
+// does not read it asks for six pictures when eight are wanted, and the rider
+// finds that out one screen later.
+
+const GHANA_CARD_ROW = {
+  kind: "ghana_card",
+  label: "Ghana Card",
+  hint: "Both sides. Number on the front, barcode on the back.",
+  required: true,
+  two_sided: true,
+  front_label: "Front",
+  back_label: "Back",
+  front_hint: "Photo, name and card number all legible.",
+  back_hint: "The barcode and the issue date.",
+  has_back: false,
+  file_back_url: null,
+  complete: false,
+  missing_side: "back",
+  side_note: "Still wanted: the back.",
+  detail: "GHA-728100912-4",
+  reference_number: "GHA-728100912-4",
+  reference_label: "Card number, as printed",
+  wants_reference: true,
+  verified: false,
+  has_file: true,
+  filename: "ghana-card.jpg",
+  file_url: "https://private.example/signed/front.jpg",
+  uploaded_at: "2026-12-22T09:00:00+00:00",
+  expires_at: null,
+  expiring_soon: false,
+};
+
+const VEHICLE_PHOTO_OPTION = {
+  kind: "vehicle_photo",
+  label: "Photo with your car",
+  hint: "You standing beside the car, number plate readable.",
+  two_sided: false,
+  front_label: "The photograph",
+  back_label: "",
+  front_hint: "",
+  back_hint: "",
+  reference_label: "",
+  wants_reference: false,
+  required: true,
+};
+
+describe("document rows", () => {
+  it("reads both sides of a two-sided document", () => {
+    const row = normalizeDocument(GHANA_CARD_ROW);
+    expect(row.two_sided).toBe(true);
+    expect(row.front_label).toBe("Front");
+    expect(row.back_label).toBe("Back");
+    expect(row.has_file).toBe(true);
+    expect(row.has_back).toBe(false);
+    // The front alone is half a document. `complete` is the gate, not
+    // `has_file` — this is the distinction a rider waits a week on.
+    expect(row.complete).toBe(false);
+    expect(row.missing_side).toBe("back");
+    expect(row.side_note).toBe("Still wanted: the back.");
+  });
+
+  it("treats a one-sided payload as complete once its front is in", () => {
+    const row = normalizeDocument({ kind: "profile_photo", has_file: true });
+    expect(row.two_sided).toBe(false);
+    expect(row.complete).toBe(true);
+    expect(row.file_back_url).toBeNull();
+  });
+
+  it("invents nothing from a thin row", () => {
+    const row = normalizeDocument({});
+    expect(row.complete).toBe(false);
+    expect(row.has_back).toBe(false);
+    expect(row.back_label).toBe("");
+    expect(row.front_label).toBe("The photograph");
+  });
+
+  it("reads the catalogue's document options, sides included", () => {
+    const option = normalizeVehicleDocument(VEHICLE_PHOTO_OPTION);
+    expect(option.kind).toBe("vehicle_photo");
+    // The rider-facing label names the vehicle they picked, not "the bike".
+    expect(option.label).toBe("Photo with your car");
+    expect(option.two_sided).toBe(false);
+    expect(option.required).toBe(true);
+    expect(option.wants_reference).toBe(false);
+  });
+
+  it("reads a two-sided catalogue option", () => {
+    const option = normalizeVehicleDocument({
+      kind: "ghana_card",
+      label: "Ghana Card",
+      two_sided: true,
+      front_label: "Front",
+      back_label: "Back",
+      reference_label: "Card number, as printed",
+      wants_reference: true,
+      required: true,
+    });
+    expect(option.two_sided).toBe(true);
+    expect(option.back_label).toBe("Back");
+    expect(option.wants_reference).toBe(true);
+  });
+});
+
+/*
+  Money predicates. These only decide whether a row is drawn — nothing here
+  turns a served string into a displayed figure — but they replaced nine
+  `x !== "0.00"` comparisons, each of which was gating a tip chip or a fee line
+  on one exact spelling of zero.
+*/
+describe("money predicates", () => {
+  it("treats every spelling of nothing as nothing", () => {
+    for (const nil of ["0.00", "0", "0.0", " 0.00 ", "-0.00", "0.000"]) {
+      expect(hasMoney(nil)).toBe(false);
+      expect(isZeroMoney(nil)).toBe(true);
+    }
+  });
+
+  it("sees an amount, however it is spelled", () => {
+    for (const some of ["0.01", "2.80", " 12.00", "-3.50"]) {
+      expect(hasMoney(some)).toBe(true);
+      expect(isZeroMoney(some)).toBe(false);
+    }
+  });
+
+  /*
+    A blank is neither. The backend serving no tip at all and the backend
+    serving a tip of zero are different statements, and a screen that collapses
+    them cannot tell "nobody tipped" from "we were not told".
+  */
+  it("does not call a blank zero", () => {
+    for (const blank of ["", null, undefined]) {
+      expect(hasMoney(blank)).toBe(false);
+      expect(isZeroMoney(blank)).toBe(false);
+    }
+  });
+
+  it("does not read a non-number as an amount", () => {
+    expect(hasMoney("GH₵ 4.00")).toBe(false);
+    expect(isZeroMoney("pending")).toBe(false);
   });
 });

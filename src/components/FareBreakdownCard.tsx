@@ -3,7 +3,7 @@
  *
  * This exists because a rider who cannot check the sum does not trust the
  * payout. Every line the backend used is listed, in order, ending in the net —
- * so a rider, a pharmacy and an admin looking at the same delivery all see the
+ * so a rider, a pharmacy and support looking at the same delivery all see the
  * same working.
  *
  * Nothing here is computed. Every figure is a served string. See
@@ -27,6 +27,7 @@
  * riders comparing nets on the same job conclude one of them is being cheated.
  */
 import { Text, View } from "react-native";
+import { hasMoney } from "@/lib/money";
 import { Body, Card, CardTitle, Divider, MetaLabel, Row } from "@/components/kit";
 import { useTheme } from "@/theme";
 import type { FareBreakdown } from "@/lib/riderOffersApi";
@@ -106,16 +107,16 @@ export function FareBreakdownCard({
         ) : (
           <Line label="Delivery fee" value={`GH\u20b5${fare.gross_ghs}`} tone="muted" />
         )}
-        {tipGhs && tipGhs !== "0.00" && !fare.lines.some((l) => l.label === "Customer tip") ? (
+        {hasMoney(tipGhs) && !fare.lines.some((l) => l.label === "Customer tip") ? (
           <Line label="Customer tip" value={`GH\u20b5${tipGhs}`} tone="ok" />
         ) : null}
         {/* Only drawn when the served lines did not already carry the fee —
             a thin payload must still account for the gap between gross and
             net rather than printing two numbers that do not reconcile. */}
-        {!fare.lines.some((l) => l.negative) && fare.platform_fee_ghs !== "0.00" ? (
+        {!fare.lines.some((l) => l.negative) && hasMoney(fare.platform_fee_ghs) ? (
           <Line
             label={
-              fare.platform_fee_percent !== "0.00"
+              hasMoney(fare.platform_fee_percent)
                 ? `Platform fee \u00b7 ${fare.platform_fee_percent}%`
                 : "Platform fee"
             }

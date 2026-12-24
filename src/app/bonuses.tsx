@@ -13,8 +13,8 @@
  *    with the window that explains the difference. This is the single easiest
  *    way to lose a rider's trust in a bonus scheme and the easiest to avoid.
  * 2. **Nothing is computed here.** Every rung label, every "N more to go",
- *    the week's note and the streak sentence are served strings. An admin who
- *    edits a rung changes what the rider is told it is worth, immediately,
+ *    the week's note and the streak sentence are served strings. Support
+ *    editing a rung changes what the rider is told it is worth, immediately,
  *    without an app release — and the figure the rider reads is the figure the
  *    accrual job will use.
  * 3. **No campaign means no ladder.** `program` is null when nothing is
@@ -25,6 +25,7 @@
  *    travels with every row for exactly that argument.
  */
 import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import {
   Body,
   Card,
@@ -36,10 +37,9 @@ import {
   MetaLabel,
   Pill,
   Row,
-  Screen,
-  ScreenHeader,
   StatTile,
 } from "@/components/kit";
+import { AppBarScreen, type AppBarTile } from "@/components/AppBar";
 import { SectionHeader } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { qk, useApiQuery } from "@/lib/useApi";
@@ -55,34 +55,57 @@ function awardTone(status: string): "ok" | "warn" | "bad" | "idle" {
 
 export default function BonusesScreen() {
   const t = useTheme();
-  const { data, error, reload } = useApiQuery(qk.incentives, fetchIncentives);
+  const router = useRouter();
+  const { data, error, refreshing, reload } = useApiQuery(qk.incentives, fetchIncentives);
 
   if (error) {
     return (
-      <Screen>
-        <ScreenHeader title="Bonuses" />
+      <AppBarScreen title="Bonuses" onBack={() => router.back()}>
         <ErrorCard message={error} onRetry={reload} />
-      </Screen>
+      </AppBarScreen>
     );
   }
 
   if (!data) {
     return (
-      <Screen>
+      <AppBarScreen title="Bonuses" onBack={() => router.back()}>
         <Loading label="Loading your bonuses" />
-      </Screen>
+      </AppBarScreen>
     );
   }
 
   const { program, today, ladder, week, streak, awards } = data;
 
-  return (
-    <Screen>
-      <ScreenHeader
-        title="Bonuses"
-        subtitle={program ? program.headline || program.name : undefined}
-      />
+  /*
+   * Only while a campaign is running. With `program` null there is no ladder
+   * and no rung, and three tiles reading 0 · 0 · GH₵0.00 would be the screen's
+   * own rule ("no campaign means no ladder") broken in its chrome.
+   *
+   * All three are served as they stand: counted trips, what today has earned,
+   * and what the next rung pays — the same strings the TODAY card draws
+   * further down. `next_bonus_ghs` is empty at the top of the ladder, and an
+   * em dash is the honest tile for that rather than GH₵0.00.
+   */
+  const tiles: AppBarTile[] = program
+    ? [
+        { value: String(today.counted), label: "COUNTED TODAY" },
+        { value: `GH₵${today.earned_ghs}`, label: "EARNED" },
+        {
+          value: today.next_bonus_ghs ? `GH₵${today.next_bonus_ghs}` : "—",
+          label: "NEXT RUNG",
+        },
+      ]
+    : [];
 
+  return (
+    <AppBarScreen
+      title="Bonuses"
+      subtitle={program ? program.headline || program.name : undefined}
+      onBack={() => router.back()}
+      tiles={tiles}
+      refreshing={refreshing}
+      onRefresh={reload}
+    >
       {program ? (
         <>
           <Card>
@@ -151,7 +174,9 @@ export default function BonusesScreen() {
                   }%`,
                   height: 10,
                   borderRadius: 10,
-                  backgroundColor: t.brand.pool,
+                  // Brand blue. `brand.pool` marks a pool job against a branch
+                  // job and nothing else — a weekly top-up is neither.
+                  backgroundColor: t.brand.blue,
                 }}
               />
             </View>
@@ -209,7 +234,7 @@ export default function BonusesScreen() {
           note="Days that earned a bonus show here with the trips they were counted on."
         />
       )}
-    </Screen>
+    </AppBarScreen>
   );
 }
 

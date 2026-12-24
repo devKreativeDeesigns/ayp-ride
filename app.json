@@ -64,11 +64,33 @@
         {
           "color": "#0087F8"
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# Room / WorkManager \u2014 the release crash.\n#\n# `androidx.work:work-runtime` pulls in Room, and Room finds its generated\n# `WorkDatabase_Impl` reflectively, by name, then calls its no-argument\n# constructor. R8 keeps the class (room-runtime ships that rule) but strips\n# the constructor, because nothing in the bytecode calls it. The app then\n# died on `androidx.startup.InitializationProvider` before a single line of\n# JavaScript ran:\n#\n#   java.lang.RuntimeException: Unable to get provider\n#     androidx.startup.InitializationProvider\n#   Caused by: Failed to create an instance of class\n#     androidx.work.impl.WorkDatabase\n#\n# Debug builds are not minified, which is why only the installed release APK\n# crashed and `expo run:android` never did.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.room.RoomDatabase { *; }\n-keep class * implements androidx.room.RoomOpenHelper$Delegate { <init>(...); }\n-keep class androidx.work.impl.** { *; }\n-keep class androidx.sqlite.db.** { *; }\n-keep class * extends androidx.work.Worker { <init>(...); }\n-keep class * extends androidx.work.ListenableWorker { <init>(...); }\n-keep class androidx.startup.** { *; }\n-dontwarn androidx.room.paging.**\n"
+          }
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "apiRoutes": false
+      }
     }
   }
 }

@@ -16,10 +16,9 @@ import {
   MetaLabel,
   PrimaryButton,
   Row,
-  Screen,
-  ScreenHeader,
   SecondaryButton,
 } from "@/components/kit";
+import { AppBarScreen } from "@/components/AppBar";
 import { ReasonPicker } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
@@ -110,8 +109,7 @@ export default function ReportProblemScreen() {
 
   if (sent) {
     return (
-      <Screen>
-        <ScreenHeader title="Reported" />
+      <AppBarScreen title="Reported" onBack={() => router.back()}>
         <Card>
           <CardTitle>Support has it</CardTitle>
           <Body>
@@ -122,12 +120,12 @@ export default function ReportProblemScreen() {
               has been taken off them will walk away from a customer who is
               still waiting. */}
           <Body>
-            The delivery is still assigned to you. If it needs to move to another rider, an admin
+            The delivery is still assigned to you. If it needs to move to another rider, support
             will do that and you will be told.
           </Body>
           <PrimaryButton label="Done" onPress={() => router.back()} />
         </Card>
-      </Screen>
+      </AppBarScreen>
     );
   }
 
@@ -141,9 +139,11 @@ export default function ReportProblemScreen() {
   });
 
   return (
-    <Screen>
-      <ScreenHeader title="Report a problem" subtitle="Tell us what happened and we will step in." />
-
+    <AppBarScreen
+      title="Report a problem"
+      subtitle="Tell us what happened and we will step in."
+      onBack={() => router.back()}
+    >
       {error ? <ErrorCard message={error} /> : null}
 
       {/*
@@ -211,6 +211,6 @@ export default function ReportProblemScreen() {
         loading={busy}
       />
       <SecondaryButton label="Cancel" onPress={() => router.back()} />
-    </Screen>
+    </AppBarScreen>
   );
 }

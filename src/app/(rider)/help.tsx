@@ -42,10 +42,9 @@ import {
   MetaLabel,
   PrimaryButton,
   Row,
-  Screen,
-  ScreenHeader,
   SecondaryButton,
 } from "@/components/kit";
+import { AppBarScreen } from "@/components/AppBar";
 import { SectionHeader } from "@/components/decision";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
@@ -119,9 +118,11 @@ export default function HelpScreen() {
   };
 
   return (
-    <Screen>
-      <ScreenHeader title="Help & support" />
-
+    /* No subtitle: `ScreenHeader` carried none, and the one sentence this
+       screen is served (`note`) is already rendered at the foot of the list
+       where it belongs. The bar is chrome here, not a second place to put
+       copy. */
+    <AppBarScreen title="Help & support" refreshing={help.refreshing} onRefresh={help.reload}>
       {/*
         Board 20's emergency card. Both buttons dial, and "Call 112" also
         raises an SOS with ops carrying the rider's last position and the bag
@@ -248,7 +249,6 @@ export default function HelpScreen() {
       {help.data?.note ? (
         <Body style={{ fontSize: t.fontSize.small, color: t.muted }}>{help.data.note}</Body>
       ) : null}
-
-    </Screen>
+    </AppBarScreen>
   );
 }

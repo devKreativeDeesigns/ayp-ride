@@ -14,8 +14,15 @@
  *
  * Every number here came out of the two boards with `npm run design:extract`.
  */
-import type { ReactNode } from "react";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Keyboard,
+  Pressable,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import Svg, {
   Circle,
   Defs,
@@ -24,6 +31,7 @@ import Svg, {
   Rect,
   Stop,
 } from "react-native-svg";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AypRideMark } from "@/components/brand/AypRideMark";
 import { useTheme } from "@/theme";
 
@@ -180,10 +188,22 @@ export function AuthHeader({
   children?: ReactNode;
 }) {
   const t = useTheme();
+  /**
+   * The boards are drawn on a 390-wide frame with no status bar, so `height`
+   * and the 20px top padding below are measured from the top of the *plate*.
+   * On a phone the plate starts at y=0, under the clock and the signal bars —
+   * the back square and the help pill landed on top of them.
+   *
+   * The plate grows by the inset and its contents start below it, so every
+   * other number stays the board's.
+   */
+  const insets = useSafeAreaInsets();
+  const plate = height + insets.top;
+
   return (
     <View
       style={{
-        height,
+        height: plate,
         borderBottomLeftRadius: 34,
         borderBottomRightRadius: 34,
         overflow: "hidden",
@@ -194,7 +214,7 @@ export function AuthHeader({
         style={{ position: "absolute", inset: 0 }}
         width="100%"
         height="100%"
-        viewBox={`0 0 390 ${height}`}
+        viewBox={`0 0 390 ${plate}`}
         preserveAspectRatio="xMidYMid slice"
       >
         <Defs>
@@ -204,11 +224,11 @@ export function AuthHeader({
             <Stop offset="1" stopColor="#0087F8" />
           </LinearGradient>
         </Defs>
-        <Rect x="0" y="0" width="390" height={height} fill="url(#authPlate)" />
+        <Rect x="0" y="0" width="390" height={plate} fill="url(#authPlate)" />
         <Circle cx="330" cy="40" r="110" fill="#FFFFFF" opacity={0.07} />
-        <Circle cx="36" cy={height - 32} r="78" fill="#FFFFFF" opacity={0.07} />
+        <Circle cx="36" cy={plate - 32} r="78" fill="#FFFFFF" opacity={0.07} />
         <Path
-          d={`M-10 ${height - 86} C 70 ${height - 86} 96 ${height - 150} 180 ${height - 150} S 300 ${height - 212} 400 ${height - 212}`}
+          d={`M-10 ${plate - 86} C 70 ${plate - 86} 96 ${plate - 150} 180 ${plate - 150} S 300 ${plate - 212} 400 ${plate - 212}`}
           fill="none"
           stroke="#FFFFFF"
           strokeWidth={2}
@@ -217,7 +237,14 @@ export function AuthHeader({
         />
       </Svg>
 
-      <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 22 }}>
+      <View
+        style={{
+          flex: 1,
+          paddingHorizontal: 24,
+          paddingTop: insets.top + 20,
+          paddingBottom: 22,
+        }}
+      >
         <View
           style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
         >
@@ -380,6 +407,33 @@ export function AuthSheet({
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
+
+  /**
+   * The keyboard's own height, added to the sheet's bottom padding.
+   *
+   * Every auth screen puts its CTA at the foot of the sheet, and the sheet
+   * runs to the bottom edge. The manifest asks for `adjustResize`, but the app
+   * draws edge to edge, so Android hands the IME over as an inset instead of
+   * resizing the window: the keyboard came up *over* the CTA, and on sign-in
+   * the only way to reach "Sign in" was to dismiss the keyboard first and
+   * guess that that was what the screen wanted.
+   *
+   * Listening is right here where a layout effect would not be: this is a
+   * subscription to an event, not state set during render or on mount, so the
+   * React Compiler's `set-state-in-effect` rule has nothing to object to.
+   */
+  const [keyboard, setKeyboard] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKeyboard(e.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboard(0));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+
   return (
     <View
       style={[
@@ -391,7 +445,7 @@ export function AuthSheet({
           borderTopRightRadius: 30,
           paddingHorizontal: 20,
           paddingTop: 18,
-          paddingBottom: 18,
+          paddingBottom: 18 + keyboard,
           gap: 12,
           ...t.shadow.sheet,
         },
@@ -488,17 +542,33 @@ export function FieldShell({
   tone = "idle",
   paddingLeft = 12,
   paddingRight = 6,
+  onPress,
 }: {
   children: ReactNode;
   active?: boolean;
   tone?: "idle" | "bad";
   paddingLeft?: number;
   paddingRight?: number;
+  /**
+   * Focus the field this shell draws.
+   *
+   * The `TextInput` inside is one child of a row that also holds an icon, a
+   * tick and 12px of padding on each side — a good half of what reads as "the
+   * box" is not the input. Tapping there did nothing, so a rider aiming at a
+   * field either missed it or, worse, hit the field above or below and typed
+   * their name into the city. The whole shell is the target now.
+   */
+  onPress?: () => void;
 }) {
   const t = useTheme();
   const border = tone === "bad" ? t.bad : active ? t.brand.blue : t.borderSoft;
+  const Shell = onPress ? Pressable : View;
   return (
-    <View
+    <Shell
+      // `accessible={false}`: the input inside is the accessible element, and
+      // a wrapper that announces itself as a button would read the field's
+      // label twice and hide the value.
+      {...(onPress ? { onPress, accessible: false } : null)}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -522,7 +592,7 @@ export function FieldShell({
       }}
     >
       {children}
-    </View>
+    </Shell>
   );
 }
 
@@ -677,6 +747,137 @@ export function AuthNote({ children }: { children: ReactNode }) {
       >
         {children}
       </Text>
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- vehicle */
+
+/**
+ * The three vehicle classes, drawn rather than named twice.
+ *
+ * The label beside each one is the server's (`VehicleOption.label`), so adding
+ * a class stays a backend change; this only decides what it looks like. A
+ * class with no glyph here still renders — it gets the generic one — because a
+ * silently missing tile is how a rider ends up unable to pick the thing they
+ * actually ride.
+ */
+export function VehicleGlyph({
+  code,
+  size = 26,
+  colour,
+}: {
+  code: string;
+  size?: number;
+  colour: string;
+}) {
+  const common = {
+    fill: "none",
+    stroke: colour,
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+  if (code === "car") {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path d="M3 13l1.6-4.2A2 2 0 0 1 6.5 7.5h11a2 2 0 0 1 1.9 1.3L21 13" {...common} />
+        <Path d="M3 13h18v4a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-11v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" {...common} />
+        <Circle cx={6.8} cy={15.4} r={0.9} fill={colour} />
+        <Circle cx={17.2} cy={15.4} r={0.9} fill={colour} />
+      </Svg>
+    );
+  }
+  if (code === "bicycle") {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Circle cx={5.5} cy={16} r={3.6} {...common} />
+        <Circle cx={18.5} cy={16} r={3.6} {...common} />
+        <Path d="M5.5 16l4-7h4l-3.5 7h8.5" {...common} />
+        <Path d="M12.5 9h2.8" {...common} />
+        <Path d="M9 9h3" {...common} />
+      </Svg>
+    );
+  }
+  if (code === "motorcycle") {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Circle cx={5} cy={16.5} r={3.3} {...common} />
+        <Circle cx={19} cy={16.5} r={3.3} {...common} />
+        <Path d="M5 16.5h4.5l3.2-4.6h4.1" {...common} />
+        <Path d="M12.7 11.9L10.4 8.6h-2" {...common} />
+        <Path d="M16.8 11.9L19 16.5" {...common} />
+        <Path d="M14.2 8.4h3.4" {...common} />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx={12} cy={12} r={8} {...common} />
+      <Path d="M8 12h8" {...common} />
+    </Svg>
+  );
+}
+
+/** A small section rule inside the sheet: a title and an optional note. */
+export function SectionHeading({
+  step,
+  title,
+  note,
+}: {
+  step?: string;
+  title: string;
+  note?: string;
+}) {
+  const t = useTheme();
+  return (
+    <View style={{ gap: 4, marginTop: 4 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        {step ? (
+          <View
+            style={{
+              paddingHorizontal: 8,
+              paddingVertical: 3,
+              borderRadius: 8,
+              backgroundColor: t.category.deliveryTint,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: t.fontFamily.montserratExtraBold,
+                fontSize: 10,
+                letterSpacing: 0.4,
+                color: t.brand.blue,
+              }}
+            >
+              {step}
+            </Text>
+          </View>
+        ) : null}
+        <Text
+          style={{
+            flex: 1,
+            fontFamily: t.fontFamily.montserratExtraBold,
+            fontSize: 16,
+            letterSpacing: -0.3,
+            color: t.ink,
+          }}
+        >
+          {title}
+        </Text>
+      </View>
+      {note ? (
+        <Text
+          style={{
+            fontFamily: t.fontFamily.montserrat,
+            fontSize: 11,
+            lineHeight: 16,
+            color: t.muted,
+          }}
+        >
+          {note}
+        </Text>
+      ) : null}
     </View>
   );
 }

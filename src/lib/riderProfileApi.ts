@@ -7,6 +7,9 @@
 import { asCount, asDict, asFlag, asList, asNullableText,
   asObjectList, asText, type Dict } from "@/lib/riderShape";
 import { request, query, type Fetchers, type Result } from "@/lib/request";
+// Aliased: `File` is also a DOM global in the TypeScript lib, and the one
+// that can be put in a `FormData` here is this one.
+import { File as FsFile } from "expo-file-system";
 
 // --- documents (§4) --------------------------------------------------------
 
@@ -34,7 +37,7 @@ export type RiderDocument = {
   reference_label: string;
   /** Whether this kind wants the number printed on the card. */
   wants_reference: boolean;
-  /** An admin has checked it. Re-uploading clears this. */
+  /** Support has checked it. Re-uploading clears this. */
   verified: boolean;
   has_file: boolean;
   filename: string;
@@ -43,9 +46,30 @@ export type RiderDocument = {
   uploaded_at: string | null;
   expires_at: string | null;
   expiring_soon: boolean;
+
+  // --- the two sides -------------------------------------------------------
+  //
+  // A Ghana Card and a licence are one row with two pictures. `has_file` is
+  // the front alone, so **`complete` is the flag to gate on** — a card with
+  // only its front is half a document, and treating it as done is how a rider
+  // sits at "waiting on approval" believing they sent everything.
+  /** Both sides wanted. */
+  two_sided: boolean;
+  front_label: string;
+  back_label: string;
+  front_hint: string;
+  back_hint: string;
+  has_back: boolean;
+  file_back_url: string | null;
+  /** Every side wanted is on file. */
+  complete: boolean;
+  /** `"front"`, `"back"` or `""` — the next picture this row is waiting for. */
+  missing_side: string;
+  /** Served sentence for the side still owed, or `""`. Render it. */
+  side_note: string;
 };
 
-function normalizeDocument(raw: unknown): RiderDocument {
+export function normalizeDocument(raw: unknown): RiderDocument {
   const o = asDict(raw);
   return {
     kind: asText(o.kind) as DocumentKind,
@@ -63,6 +87,19 @@ function normalizeDocument(raw: unknown): RiderDocument {
     uploaded_at: asNullableText(o.uploaded_at),
     expires_at: asNullableText(o.expires_at),
     expiring_soon: asFlag(o.expiring_soon),
+
+    two_sided: asFlag(o.two_sided),
+    front_label: asText(o.front_label, "The photograph"),
+    back_label: asText(o.back_label),
+    front_hint: asText(o.front_hint),
+    back_hint: asText(o.back_hint),
+    has_back: asFlag(o.has_back),
+    file_back_url: asNullableText(o.file_back_url),
+    // A server that does not send `complete` has nothing two-sided on it, so
+    // the front alone is the whole document.
+    complete: "complete" in o ? asFlag(o.complete) : asFlag(o.has_file),
+    missing_side: asText(o.missing_side),
+    side_note: asText(o.side_note),
   };
 }
 
@@ -125,17 +162,52 @@ export type VehicleOption = {
   optional_fields: string[];
 };
 
+/**
+ * One document kind the chosen vehicle owes, as the catalogue describes it —
+ * before the rider has an account and therefore before there is anything on
+ * file. The same shape as a `RiderDocument` row minus the files.
+ *
+ * `two_sided` is the field the apply form cannot do without: a Ghana Card and
+ * a licence are **one kind and two photographs**, so a form that counts kinds
+ * asks for six pictures when eight are wanted, and the rider finds that out
+ * one screen later.
+ */
 export type VehicleDocumentOption = {
   kind: DocumentKind;
   label: string;
   hint: string;
+  /** Both sides wanted — see `front_label` / `back_label`. */
+  two_sided: boolean;
+  front_label: string;
+  back_label: string;
+  front_hint: string;
+  back_hint: string;
   reference_label: string;
+  wants_reference: boolean;
   required: boolean;
 };
 
+export function normalizeVehicleDocument(raw: unknown): VehicleDocumentOption {
+  const o = asDict(raw);
+  return {
+    kind: asText(o.kind) as DocumentKind,
+    label: asText(o.label),
+    hint: asText(o.hint),
+    two_sided: asFlag(o.two_sided),
+    front_label: asText(o.front_label, "The photograph"),
+    back_label: asText(o.back_label),
+    front_hint: asText(o.front_hint),
+    back_hint: asText(o.back_hint),
+    reference_label: asText(o.reference_label),
+    wants_reference: asFlag(o.wants_reference),
+    required: asFlag(o.required),
+  };
+}
+
 /**
- * The catalogue every form that asks "what do you ride" reads — admin, pharmacy
- * hub and this app alike, so the three cannot spell the same bike differently.
+ * The catalogue every form that asks "what do you ride" reads — the support
+ * board, the pharmacy hub and this app alike, so the three cannot spell the
+ * same bike differently.
  *
  * `documents` is served **for the `vehicle_type` passed in the query**: a car
  * owes a roadworthy and a bicycle owes no insurance, so the required list is
@@ -179,12 +251,35 @@ export function fetchVehicleOptions(
               name: asText(m.name),
             })),
           })),
-          required_fields: asList<string>(v.required_fields),
-          optional_fields: asList<string>(v.optional_fields),
+          // Through `asText`, not cast as `string[]`. These two drive which
+          // fields the vehicle form draws at all, so a non-string element
+          // would reach a `.includes()` as a number and silently hide a field
+          // the backend asked for.
+          required_fields: asList<unknown>(v.required_fields).map((n) => asText(n)),
+          optional_fields: asList<unknown>(v.optional_fields).map((n) => asText(n)),
         })),
         years: asList<unknown>(o.years).map((y) => asText(y)),
-        colours: asList<VehicleOptions["colours"][number]>(o.colours),
-        documents: asList<VehicleDocumentOption>(o.documents),
+        /**
+         * Through a normalizer, not a cast. `hex` is rendered as an actual
+         * swatch colour, so a thin payload casting straight through handed
+         * React Native `undefined` for `backgroundColor` — which does not
+         * throw, it just draws nothing, and the rider picks a colour from a
+         * row of blank squares. An absent hex is `""`, which every caller
+         * already falls back from, and **no colour is invented** for it.
+         */
+        colours: asList<unknown>(o.colours).map((c) => {
+          const v = asDict(c);
+          return {
+            id: asText(v.id),
+            code: asText(v.code),
+            label: asText(v.label),
+            hex: asText(v.hex),
+          };
+        }),
+        // Through a normalizer, not a cast: a catalogue served without the
+        // side fields would otherwise hand the apply form `undefined` for
+        // `two_sided` and it would quietly ask for one picture of a card.
+        documents: asList<unknown>(o.documents).map(normalizeVehicleDocument),
         note: asText(o.note),
       };
     },
@@ -209,7 +304,7 @@ export type RiderStatus = "pending" | "approved" | "rejected" | "suspended";
 
 /**
  * Why the rider can or cannot be offered work. Served, never computed here:
- * three surfaces (this app, the pharmacy hub, the admin board) must give the
+ * three surfaces (this app, the pharmacy hub, the support board) must give the
  * rider the same answer, and a client-side rule would drift.
  */
 export type ExpiringDocument = {
@@ -250,10 +345,30 @@ export type RiderProfile = {
   initials: string;
   phone_number: string;
   photo_url: string | null;
+  /**
+   * The rider's star rating, pre-formatted by the server: `"4.2"`, or `"—"`
+   * when nobody has rated them yet.
+   *
+   * It is the mean of their `DeliveryRating.stars` rows — the same figure and
+   * the same `:.1f` formatting as the `rating` metric on the performance
+   * board, pinned by a backend test so the two cannot disagree.
+   *
+   * **Deliberately not `Rider.rating`.** That column has two writers that do
+   * not agree: `job_service` folds each new star into the stored average
+   * incrementally (so it drifts, and cannot undo a re-rate) while
+   * `customer_views` recomputes from the rows. The two can legitimately
+   * differ, so this app reads the recomputed label and never that column.
+   *
+   * `""` means the server did not send it, which is **not** the same as `"—"`:
+   * `"—"` is the server saying there are no ratings. Drop the element rather
+   * than drawing an empty one, and never substitute a figure of your own —
+   * no `"5.0"`, no `"New"`.
+   */
+  rating_label: string;
   city: string;
   /**
-   * About the person: did an admin let them in. Orthogonal to
-   * `offer_eligibility`, which is about their paperwork. An admin-created rider
+   * About the person: did support let them in. Orthogonal to
+   * `offer_eligibility`, which is about their paperwork. Support-created rider
    * is `approved` on creation yet may still be ineligible for offers.
    */
   status: RiderStatus;
@@ -286,6 +401,7 @@ export function normalizeRiderProfile(raw: unknown): RiderProfile {
     initials: asText(o.initials),
     phone_number: asText(o.phone_number),
     photo_url: asNullableText(o.photo_url),
+    rating_label: asText(o.rating_label),
     city: asText(o.city),
     status: (asText(o.status, "pending") as RiderStatus),
     status_label: asText(o.status_label),
@@ -443,15 +559,32 @@ export type DocumentChecklist = {
   complete: boolean;
   /** Labels, ready to print: "Still wanted: Ghana Card, Insurance." */
   missing: string[];
+  /** Kinds whose front is in and whose back is not. */
+  awaiting_back: string[];
+  /** Photographs, not kinds: a two-sided card counts twice. */
+  photos_required: number;
+  photos_on_file: number;
+  /** Served: "3 of 8 photographs". */
+  photos_label: string;
   note: string;
 };
 
-function normalizeChecklist(raw: unknown): DocumentChecklist {
+/**
+ * Exported because the class-change endpoint returns this same block inline,
+ * beside the refreshed profile — a rider whose class just changed is back at
+ * `pending`, and `GET me/` 403s for a rider who is not approved, so the
+ * checklist has to travel with the response rather than being fetched after.
+ */
+export function normalizeChecklist(raw: unknown): DocumentChecklist {
   const o = asDict(raw);
   return {
     documents: asList<unknown>(o.documents).map(normalizeDocument),
     complete: asFlag(o.complete),
     missing: asList<string>(o.missing),
+    awaiting_back: asList<string>(o.awaiting_back),
+    photos_required: typeof o.photos_required === "number" ? o.photos_required : 0,
+    photos_on_file: typeof o.photos_on_file === "number" ? o.photos_on_file : 0,
+    photos_label: asText(o.photos_label),
     note: asText(o.note),
   };
 }
@@ -464,12 +597,20 @@ export function fetchRiderDocuments(f: Fetchers): Promise<Result<DocumentCheckli
   );
 }
 
+export type DocumentSide = "front" | "back";
+
 export type DocumentUpload = {
   kind: DocumentKind;
   /** Local file URI from expo-image-picker / expo-camera. */
   uri: string;
   mimeType: string;
   fileName: string;
+  /**
+   * Which photograph this is. Defaults to the front, which is also what the
+   * server assumes — but a back sent without it **overwrites the front**, and
+   * the rider then has two pictures of the back and no way to tell.
+   */
+  side?: DocumentSide;
   /** The number printed on the card, where the kind wants one. */
   referenceNumber?: string;
   detail?: string;
@@ -488,15 +629,29 @@ export function uploadRiderDocument(
 ): Promise<Result<DocumentChecklist>> {
   const form = new FormData();
   form.append("kind", upload.kind);
+  form.append("side", upload.side ?? "front");
   if (upload.referenceNumber) form.append("reference_number", upload.referenceNumber);
   if (upload.detail) form.append("detail", upload.detail);
   if (upload.expiresAt) form.append("expires_at", upload.expiresAt);
-  // React Native's FormData takes this shape for a file, not a Blob.
-  form.append("file", {
-    uri: upload.uri,
-    name: upload.fileName,
-    type: upload.mimeType,
-  } as unknown as Blob);
+
+  /*
+   * The file part is an `expo-file-system` `File`, **not** the old React
+   * Native `{ uri, name, type }` object.
+   *
+   * That object was the way to do this for years and every tutorial still
+   * shows it. On SDK 54+ the runtime's `fetch` is the standards one, and it
+   * rejects the legacy shape outright: `fetch` *throws*
+   * `Error: Unsupported FormDataPart implementation` before a request is
+   * ever made. `request()` catches the throw, so what a rider sees is "No
+   * connection" on full bars — every photograph silently refused with the
+   * one message that sends them to check their data bundle.
+   *
+   * `File` implements `Blob`, so this is the part the spec expects. The
+   * filename is passed explicitly: Django reads it off the part, and a
+   * nameless part arrives as a plain field, not an upload.
+   */
+  const file = new FsFile(upload.uri);
+  form.append("file", file as unknown as Blob, upload.fileName);
 
   return request<DocumentChecklist>(
     () => f.postForm("/v1/rider/documents/", form),

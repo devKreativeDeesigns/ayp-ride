@@ -130,7 +130,14 @@ export default function SignInScreen() {
             }. Check EXPO_PUBLIC_API_BASE_URL.`
           : result.status === 0 && __DEV__
             ? `Could not reach ${getApiBase()}. Is the backend running, and reachable from this device?`
-            : result.message,
+            : // 429. The sign-in endpoints are capped per IP because every one
+              // of them can send an SMS the platform pays for. DRF's own
+              // wording ("Request was throttled. Expected available in 55
+              // seconds") reads like a rejection of the number, which is the
+              // one thing it does not mean.
+              result.status === 429
+              ? "Too many codes asked for from this connection. Wait about a minute, then try again — your number is fine."
+              : result.message,
       );
       return;
     }
@@ -163,7 +170,7 @@ export default function SignInScreen() {
         title={applying ? "Ride with AYP" : "Welcome back"}
         subtitle={
           applying
-            ? "A name, a number and one code. An AYP Admin checks the rest — most riders hear back the same day."
+            ? "A name, a number and one code. AYP support checks the rest — most riders hear back the same day."
             : "Enter the number on your rider account and we will send you a code."
         }
       >
@@ -268,6 +275,15 @@ export default function SignInScreen() {
                   autoComplete="tel"
                   textContentType="telephoneNumber"
                   accessibilityLabel="Phone number, without the country code"
+                  // The keyboard's own key sends the code. The CTA sits at the
+                  // foot of the sheet and the sheet now lifts above the
+                  // keyboard, but a rider who has just typed their number
+                  // should not have to go looking for a button at all.
+                  returnKeyType="send"
+                  enterKeyHint="send"
+                  onSubmitEditing={() => {
+                    if (ready) void submit();
+                  }}
                   style={{
                     flex: 1,
                     // `minWidth: 0` is the board's own `min-width: 0`, and it
@@ -301,6 +317,11 @@ export default function SignInScreen() {
                   autoComplete="email"
                   textContentType="emailAddress"
                   accessibilityLabel="Email address"
+                  returnKeyType="send"
+                  enterKeyHint="send"
+                  onSubmitEditing={() => {
+                    if (ready) void submit();
+                  }}
                   style={{
                     flex: 1,
                     minWidth: 0,
@@ -339,7 +360,7 @@ export default function SignInScreen() {
 
           <AuthNote>
             {applying
-              ? "Your Ghana Card and licence upload after approval, into private storage only an AYP admin can open. We never show your documents to a pharmacy or a customer."
+              ? "Your Ghana Card and licence upload after approval, into private storage only AYP support can open. We never show your documents to a pharmacy or a customer."
               : "Riders sign in through this app only. The AYP web portal turns a rider login away — that is by design, not a fault."}
           </AuthNote>
         </ScrollView>

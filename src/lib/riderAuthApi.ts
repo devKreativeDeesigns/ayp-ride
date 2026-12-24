@@ -38,7 +38,7 @@ export type RiderAccess = {
   /** A rejected rider may apply again — circumstances change. */
   can_apply: boolean;
   note: string;
-  /** Present on `waiting`: the document kinds an admin has not ticked yet. */
+  /** Present on `waiting`: the document kinds support has not ticked yet. */
   missing_documents: string[];
   /** Present on `suspended`. */
   until: string | null;

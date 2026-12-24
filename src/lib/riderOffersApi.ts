@@ -75,7 +75,7 @@ export type FareBreakdown = {
   /**
    * The percentage the fee above was taken at, **frozen on the delivery**.
    *
-   * Not today's rate card: an admin who moves the pool rate must not change
+   * Not today's rate card: support moving the pool rate must not change
    * what last week's delivery appears to have been worth. "0.00" on a job
    * priced before the split landed, and the card then prints "Platform fee"
    * with no percentage rather than a wrong one.
@@ -201,8 +201,9 @@ export type RiderOffer = {
   /**
    * Why there is a surge, in a sentence.
    *
-   * On this platform it is never "busy area" and never a time of day: an admin
-   * pressed "add a surge and offer it again" because nobody had taken the bag.
+   * On this platform it is never "busy area" and never a time of day: somebody
+   * in support pressed "add a surge and offer it again" because nobody had
+   * taken the bag.
    * The served wording says exactly that, which is also the honest signal that
    * this job has been going round for a while.
    */
@@ -481,6 +482,27 @@ export function fetchActiveRide(f: Fetchers): Promise<Result<CurrentRide>> {
   );
 }
 
+/**
+ * One ride, **by its id**.
+ *
+ * Not the same question as `fetchActiveRide`. That one asks "is there a bag in
+ * my hands right now" and answers from `GET ride/`, so it returns whatever the
+ * rider is carrying regardless of which ride was asked for. Pointing a screen
+ * that has an id at it means a delivered ride from last Tuesday renders as the
+ * live one — or as "no ride" — which is how `ride/[id]` came to ignore its own
+ * route parameter.
+ *
+ * `GET rides/{id}/` serves `rider_ride_card` directly in `data`, with no
+ * `has_ride` wrapper around it (contract §4).
+ */
+export function fetchRideById(f: Fetchers, rideId: string): Promise<Result<ActiveRide>> {
+  return request<ActiveRide>(
+    () => f.get(`/v1/rider/rides/${encodeURIComponent(rideId)}/`),
+    "Could not load that delivery.",
+    normalizeActiveRide,
+  );
+}
+
 /** Moves the ride to its next stage. The server decides what "next" is. */
 export function advanceRide(f: Fetchers, rideId: string): Promise<Result<ActiveRide>> {
   return request<ActiveRide>(
@@ -525,7 +547,7 @@ export type RideProblemReason = (typeof RIDE_PROBLEM_REASONS)[number]["code"];
  *
  * `ride_still_yours` is true and must be shown: a rider who reports a problem
  * is asking for help, and silently dropping the bag from their hands would
- * leave a customer waiting with nobody carrying it. An admin decides whether to
+ * leave a customer waiting with nobody carrying it. Support decides whether to
  * reassign, and the rider is told.
  */
 export function reportRideProblem(
@@ -549,7 +571,7 @@ export function reportRideProblem(
 }
 
 /**
- * Position ping. Drives the customer's tracking screen (C1) and the admin's
+ * Position ping. Drives the customer's tracking screen (C1) and support's
  * "GPS lost" watch — nine quiet minutes on a live bag raises that flag, so this
  * is the heartbeat. Fire-and-forget: a dropped ping must never interrupt the
  * rider, so callers ignore the result.

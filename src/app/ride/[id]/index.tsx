@@ -13,7 +13,7 @@
  */
 import { useState } from "react";
 import { Linking } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Body,
   Card,
@@ -33,7 +33,7 @@ import { FareBreakdownCard } from "@/components/FareBreakdownCard";
 import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
-import { advanceRide, pingLocation, type ActiveRide } from "@/lib/riderOffersApi";
+import { advanceRide, fetchRideById, pingLocation, type ActiveRide } from "@/lib/riderOffersApi";
 import { RiderMap } from "@/components/RiderMap";
 import { StageRail } from "@/components/decision";
 import { fetchActiveRide } from "@/lib/riderOffersApi";
@@ -70,7 +70,34 @@ export default function ActiveRideScreen() {
   const router = useRouter();
   const { api } = useRiderAuth();
 
-  const { data: served, error, loading, reload } = useApiQuery(qk.ride, fetchActiveRide);
+  /**
+   * **This screen reads the ride it was asked for.**
+   *
+   * It used to call `fetchActiveRide()` and ignore its own `id` entirely —
+   * `GET ride/` answers "is there a bag in my hands right now", so any link
+   * carrying an id showed whatever the rider happened to be carrying instead,
+   * or "no ride" when they were carrying nothing. A delivered job could not be
+   * opened at all, which is why the Jobs tab's Done lane expands in place
+   * rather than linking here.
+   *
+   * The id is still allowed to be absent — `/ride/` with nothing after it means
+   * "whatever I am carrying" — so both queries exist and exactly one of them
+   * is enabled.
+   */
+  const params = useLocalSearchParams<{ id?: string }>();
+  const rideId =
+    typeof params.id === "string" && params.id && params.id !== "undefined" ? params.id : "";
+
+  const byId = useApiQuery(
+    qk.rideById(rideId),
+    (f) => fetchRideById(f, rideId),
+    { enabled: rideId !== "" },
+  );
+  const current = useApiQuery(qk.ride, fetchActiveRide, { enabled: rideId === "" });
+
+  const error = rideId ? byId.error : current.error;
+  const loading = rideId ? byId.loading : current.loading;
+  const reload = rideId ? byId.reload : current.reload;
 
   /**
    * `advanceRide` returns the whole updated ride, so the result of the last
@@ -81,9 +108,9 @@ export default function ActiveRideScreen() {
   const [advanceError, setAdvanceError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // `fetchActiveRide` answers "is there a bag in my hands", so the ride is the
-  // nested one. The last advance wins over the cached read.
-  const ride = advanced ?? served?.ride ?? null;
+  // `rides/{id}/` serves the ride card directly; `ride/` nests it under a
+  // `has_ride` wrapper. The last advance wins over either cached read.
+  const ride = advanced ?? (rideId ? byId.data ?? null : current.data?.ride ?? null);
 
   const advance = async () => {
     if (!ride) return;

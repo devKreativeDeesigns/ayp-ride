@@ -9,7 +9,7 @@
  * A rider is paid by one of two routes, decided by who the delivery was for:
  *
  * - **Platform pool job** → the platform pays the rider directly, into their
- *   payout account, on the next batch an admin runs.
+ *   payout account, on the next batch support runs.
  * - **Own-branch job** → the platform pays the *pharmacy*, and the pharmacy
  *   pays the rider. The platform never pays this rider directly for it.
  *
@@ -128,7 +128,7 @@ function normalizePeriod(raw: unknown): EarningsPeriod {
  *
  * **Served, not summed here.** Adding up `rows` to get these would be the app
  * doing arithmetic on money, which is the rule this repo repeats: the rider,
- * the counter and the admin must read one set of figures. A payload that does
+ * the counter and support must read one set of figures. A payload that does
  * not break it out renders nothing, and `has_breakdown` says which it is — an
  * honest blank beats three totals this app invented.
  *
@@ -368,7 +368,7 @@ export type PayoutAccount = {
   bank_name: string;
   account_number: string;
   is_primary: boolean;
-  /** An admin has checked these numbers. Saving new ones clears it. */
+  /** Support has checked these numbers. Saving new ones clears it. */
   is_verified: boolean;
   verification_note: string;
 };
@@ -543,7 +543,7 @@ export function fetchPayoutBoard(f: Fetchers): Promise<Result<PayoutBoard>> {
 /**
  * "Please pay me what has accrued" — or a part of it.
  *
- * This **does not move money**: it puts the rider on the next batch an admin
+ * This **does not move money**: it puts the rider on the next batch support
  * runs. Nothing here promises payment inside a tap, because the platform
  * cannot keep that promise.
  *
@@ -595,7 +595,7 @@ export function requestPayout(
  *
  * `received: false` is the point of this call. The pharmacy's "Mark rider paid"
  * is otherwise the only record there is, and a rider who was never paid has
- * nowhere to say so. A dispute raises an incident an admin sees; it does **not**
+ * nowhere to say so. A dispute raises an incident support sees; it does **not**
  * reverse the pharmacy's record, because the platform was not in the room —
  * `note` says so, and the screen must not imply a refund.
  */

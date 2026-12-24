@@ -15,6 +15,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { deleteToken, getToken, setToken } from "@/lib/tokenStore";
 import { buildFetchers, type Fetchers } from "@/lib/request";
 import {
@@ -52,6 +53,22 @@ type RiderAuthValue = {
   signOut: () => Promise<void>;
   /** Re-reads `/v1/rider/me/`. Call after an upload or a scope change. */
   reloadProfile: () => Promise<void>;
+  /**
+   * Replaces the held record with one an endpoint already returned, with no
+   * request of its own.
+   *
+   * Some writes serve the whole refreshed profile inline precisely so the app
+   * does not have to re-read it — `POST me/vehicle/class/` is the one that
+   * forced this. A class change sets the rider back to `pending`, and
+   * `GET me/` **403s anyone who is not approved**: it is the work card, not
+   * the record. `reloadProfile()` survives that (it falls back to
+   * `auth/status/`) but it spends two requests to end up with a thinner object
+   * than the one already in hand.
+   *
+   * Only pass a profile the backend served. This is not a place to edit a
+   * field the app thinks changed.
+   */
+  applyProfile: (next: RiderProfile) => void;
   /** True while the rider is approved but blocked on paperwork — see §4.3. */
   blockedOnDocuments: boolean;
 };
@@ -61,6 +78,9 @@ const RiderAuthContext = createContext<RiderAuthValue | null>(null);
 export function RiderAuthProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [profile, setProfile] = useState<RiderProfile | null>(null);
+  // The provider is mounted inside `QueryClientProvider` (see `_layout.tsx`),
+  // so signing out can empty the cache the screens read from.
+  const queryClient = useQueryClient();
 
   /**
    * Module-scoped rather than a ref, deliberately.
@@ -88,14 +108,38 @@ export function RiderAuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = useCallback(async (): Promise<boolean> => {
     const result = await fetchRiderProfile(api);
-    if (result.ok === false) {
-      // 401 here means the access token is stale; the caller decides whether
-      // to refresh. Any other failure leaves the session alone — a rider on a
-      // bad connection must not be signed out.
-      return false;
+    if (result.ok === true) {
+      setProfile(result.data);
+      return true;
     }
-    setProfile(result.data);
-    return true;
+
+    /**
+     * A 403 is not a dead session.
+     *
+     * `/v1/rider/me/` is today's *work* card, and the backend's `_rider()`
+     * guard refuses it to anyone who is not approved — pending, rejected and
+     * suspended riders all get 403 with a served reason. Those riders are
+     * signed in **on purpose**: a rider who cannot read their own status has
+     * no way to learn why they get no offers.
+     *
+     * Treating that 403 as a dead token is what sent a pending rider back to
+     * the onboarding deck on every cold start, where the only way back in was
+     * another OTP — and then straight out again the next time they closed the
+     * app. `/v1/rider/auth/status/` is the endpoint built for exactly these
+     * riders: `IsAuthenticated` alone, and it serves the same profile object.
+     */
+    if (result.status === 403) {
+      const standing = await fetchApplicationStatus(api);
+      if (standing.ok === true && standing.data.rider) {
+        setProfile(standing.data.rider);
+        return true;
+      }
+    }
+
+    // 401 here means the access token is stale; the caller decides whether
+    // to refresh. Any other failure leaves the session alone — a rider on a
+    // bad connection must not be signed out.
+    return false;
   }, [api]);
 
   // Restore a session on cold start.
@@ -166,11 +210,20 @@ export function RiderAuthProvider({ children }: { children: ReactNode }) {
     await persist(null);
     setProfile(null);
     setPhase("signed_out");
-  }, [api, persist]);
+    // Every query is keyed by screen, not by rider, so a cached earnings
+    // ledger or document checklist would still be sitting there when the
+    // next person signs in on the same phone — and riders share phones.
+    // Clearing last means nothing refetches with a token that still works.
+    queryClient.clear();
+  }, [api, persist, queryClient]);
 
   const reloadProfile = useCallback(async () => {
     await loadProfile();
   }, [loadProfile]);
+
+  const applyProfile = useCallback((next: RiderProfile) => {
+    setProfile(next);
+  }, []);
 
   const value = useMemo<RiderAuthValue>(
     () => ({
@@ -180,14 +233,15 @@ export function RiderAuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       reloadProfile,
-      // Approved by an admin, but the server still will not ring them. The
+      applyProfile,
+      // Approved by support, but the server still will not ring them. The
       // reason is served — never worked out here.
       blockedOnDocuments:
         profile?.status === "approved" &&
         profile?.offer_eligibility.can_receive_offers === false &&
         profile?.offer_eligibility.reason_code !== "offline",
     }),
-    [phase, profile, api, signIn, signOut, reloadProfile],
+    [phase, profile, api, signIn, signOut, reloadProfile, applyProfile],
   );
 
   return <RiderAuthContext.Provider value={value}>{children}</RiderAuthContext.Provider>;

@@ -39,11 +39,10 @@ import {
   MetaLabel,
   Pill,
   Row,
-  Screen,
-  ScreenHeader,
   SecondaryButton,
   StatTile,
 } from "@/components/kit";
+import { AppBarScreen, type AppBarTile } from "@/components/AppBar";
 import { useTheme } from "@/theme";
 import { qk, useApiQuery } from "@/lib/useApi";
 import { fetchPerformance, type PerformanceMetric } from "@/lib/riderEarningsApi";
@@ -121,18 +120,24 @@ function MetricRow({ metric, ink }: { metric: PerformanceMetric; ink: string }) 
 
 export default function PerformanceScreen() {
   const t = useTheme();
-  const { data: board, error, reload } = useApiQuery(qk.performance, fetchPerformance);
+  const router = useRouter();
+  const { data: board, error, refreshing, reload } = useApiQuery(qk.performance, fetchPerformance);
 
   if (error && !board) {
     return (
-      <Screen>
-        <ScreenHeader title="Performance" />
+      <AppBarScreen title="Performance" onBack={() => router.back()}>
         <ErrorCard message={error} onRetry={reload} />
-      </Screen>
+      </AppBarScreen>
     );
   }
 
-  if (!board) return <Screen><Loading label="Loading your score" /></Screen>;
+  if (!board) {
+    return (
+      <AppBarScreen title="Performance" onBack={() => router.back()}>
+        <Loading label="Loading your score" />
+      </AppBarScreen>
+    );
+  }
 
   const rating = board.metrics.find((m) => m.key === "rating") ?? null;
   const score = rating ? ratingOf(rating.value) : null;
@@ -141,9 +146,27 @@ export default function PerformanceScreen() {
      adds keeps a colour rather than falling off the end. */
   const inks = [t.brand.blue, t.category.express, t.category.tip, t.warnDeep];
 
+  /*
+   * The bar's figures are the served metrics themselves — same strings, same
+   * labels, picked by `key` rather than by position. A metric the backend
+   * stops sending simply drops out of the bar instead of showing a zero, and
+   * a new rider's `"—"` rating travels up here unchanged rather than being
+   * rounded into a 0.0.
+   */
+  const tiles: AppBarTile[] = (["rating", "on_time", "deliveries"] as const)
+    .map((key) => board.metrics.find((m) => m.key === key))
+    .filter((m): m is PerformanceMetric => Boolean(m))
+    .map((m) => ({ value: m.value, label: m.label.toUpperCase() }));
+
   return (
-    <Screen>
-      <ScreenHeader title="Performance" subtitle={board.note || undefined} />
+    <AppBarScreen
+      title="Performance"
+      subtitle={board.note || undefined}
+      onBack={() => router.back()}
+      tiles={tiles}
+      refreshing={refreshing}
+      onRefresh={reload}
+    >
 
       {/* Board 16 leads with the rating, at display size, with what it was
           counted from directly beneath it. */}
@@ -277,7 +300,7 @@ export default function PerformanceScreen() {
           <Body style={{ fontSize: t.fontSize.small }}>{board.offers.note}</Body>
         ) : null}
       </Card>
-    </Screen>
+    </AppBarScreen>
   );
 }
 
@@ -285,7 +308,7 @@ export default function PerformanceScreen() {
  * Board 16's streak and the rung the rider is on.
  *
  * `label`, `tier_label` and `to_go_label` are **served strings**, rendered
- * verbatim. The app does not compose "4 more for the GH₵ 20 bonus" — an admin
+ * verbatim. The app does not compose "4 more for the GH₵ 20 bonus" — support
  * who moves a rung must not have to ship an app to change what the rider is
  * told it is worth.
  *

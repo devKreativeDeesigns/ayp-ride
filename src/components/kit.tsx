@@ -20,6 +20,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme, type Theme } from "@/theme";
 
 /** A screen's outer frame: safe area, canvas colour, optional scroll. */
@@ -153,7 +154,15 @@ export function MetaLabel({ children, color }: { children: ReactNode; color?: st
         fontFamily: t.fontFamily.montserrat,
         fontSize: t.fontSize.caption,
         letterSpacing: 0.4,
-        color: color ?? t.faint,
+        /*
+          `muted`, not `faint`. These are 10px caps — "NET GH₵", "PICK-UP",
+          "UNSETTLED BALANCE", the slider's min and max — so they are body
+          text held to 4.5:1, and `faint` measures **3.10:1** on a white card,
+          2.87:1 on the canvas and 2.77:1 on a sunken row. `muted` is 5.81 /
+          5.37 / 5.18 on the same three. `faint` is still right for a label
+          that is genuinely disabled; it is not right for the default.
+        */
+        color: color ?? t.muted,
       }}
     >
       {children}
@@ -163,21 +172,38 @@ export function MetaLabel({ children, color }: { children: ReactNode; color?: st
 
 export type Tone = "ok" | "warn" | "bad" | "info" | "pool" | "idle";
 
+/**
+ * **The deep ink of each pair, not the primary.**
+ *
+ * A `Pill` is a 10px caps label on its own tint, which is body text at the
+ * 4.5:1 floor. The primaries do not clear it there — `ok` measures 3.98:1 on
+ * `okTint`, `warn` 3.76:1 on `warnTint`, `info` 3.23:1 on its pale blue and
+ * `faint` 2.77:1 on `surfaceSunken`. Four of the six tones were failing on the
+ * component every other screen builds its status chips from.
+ *
+ * `bad` (6.24:1) and `pool` (5.65:1) already cleared it and are unchanged.
+ */
 function toneColours(t: Theme, tone: Tone): { fg: string; bg: string } {
   switch (tone) {
     case "ok":
-      return { fg: t.ok, bg: t.okTint };
+      return { fg: t.okDeep, bg: t.okTint };
     case "warn":
-      return { fg: t.warn, bg: t.warnTint };
+      return { fg: t.warnDeep, bg: t.warnTint };
     case "bad":
       return { fg: t.bad, bg: t.badTint };
     case "pool":
       // Platform-pool magenta. Semantic — see tokens.ts.
-      return { fg: t.mode === "dark" ? t.brand.poolSoftDark : t.brand.poolInk, bg: t.mode === "dark" ? "#2A1430" : "#FBEBFF" };
+      return {
+        fg: t.mode === "dark" ? t.brand.poolSoftDark : t.brand.poolInk,
+        bg: t.mode === "dark" ? "#2A1430" : "#FBEBFF",
+      };
     case "info":
-      return { fg: t.brand.blue, bg: t.mode === "dark" ? "#10243A" : "#E8F4FE" };
+      return {
+        fg: t.mode === "dark" ? t.brand.blueSoftDark : t.brand.blueInk,
+        bg: t.mode === "dark" ? "#10243A" : "#E8F4FE",
+      };
     default:
-      return { fg: t.faint, bg: t.surfaceSunken };
+      return { fg: t.muted, bg: t.surfaceSunken };
   }
 }
 
@@ -190,7 +216,15 @@ export function Pill({ label, tone = "idle" }: { label: string; tone?: Tone }) {
   const t = useTheme();
   const { fg, bg } = toneColours(t, tone);
   return (
-    <View style={{ alignSelf: "flex-start", backgroundColor: bg, borderRadius: 9, paddingVertical: 4, paddingHorizontal: 10 }}>
+    <View
+      style={{
+        alignSelf: "flex-start",
+        backgroundColor: bg,
+        borderRadius: t.radius.chip,
+        paddingVertical: 4,
+        paddingHorizontal: 10,
+      }}
+    >
       <Text
         style={{
           fontFamily: t.fontFamily.montserratExtraBold,
@@ -377,6 +411,61 @@ export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () 
       <Body>{message}</Body>
       {onRetry ? <SecondaryButton label="Try again" onPress={onRetry} /> : null}
     </Card>
+  );
+}
+
+/**
+ * A bordered, tinted alert that sits **inside** a panel rather than replacing
+ * its content.
+ *
+ * `ErrorCard` is a whole `Card` — surface, shadow, "That did not work" heading
+ * — which is right when a screen has nothing else to show, and wrong for a
+ * control that failed while everything around it still works. A bare red line
+ * of text under a switch is the other wrong answer: it reads as a caption on
+ * the switch, not as something that happened, and on a scrolling sheet it is
+ * missed entirely.
+ *
+ * So: an icon, a border and a tint, carrying the **served** sentence. The
+ * tones are the signal palette's own, and the ink is the `*Deep` partner, not
+ * the primary — on their own tints `warn` is 3.76:1 and `bad` is the only one
+ * that passes at the primary (see the note on `Pill`'s tones).
+ */
+export function InlineAlert({
+  message,
+  tone = "bad",
+  icon,
+}: {
+  message: string;
+  tone?: "bad" | "warn" | "info";
+  /** Overrides the tone's default glyph. */
+  icon?: React.ComponentProps<typeof Ionicons>["name"];
+}) {
+  const t = useTheme();
+  const palette = {
+    bad: { ink: t.bad, tint: t.badTint, glyph: "alert-circle" as const },
+    warn: { ink: t.warnDeep, tint: t.warnTint, glyph: "warning" as const },
+    info: { ink: t.brand.blueInk, tint: t.category.selected, glyph: "information-circle" as const },
+  }[tone];
+
+  return (
+    <View
+      accessibilityRole="alert"
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: 9,
+        paddingVertical: 11,
+        paddingHorizontal: 12,
+        borderRadius: t.radius.card,
+        borderWidth: 1,
+        borderColor: palette.ink,
+        backgroundColor: palette.tint,
+      }}
+    >
+      <Ionicons name={icon ?? palette.glyph} size={17} color={palette.ink} style={{ marginTop: 1 }} />
+      {/* Served, verbatim. This component never composes a sentence. */}
+      <Body style={{ flex: 1, color: palette.ink }}>{message}</Body>
+    </View>
   );
 }
 

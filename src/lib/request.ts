@@ -88,7 +88,12 @@ export async function request<T>(
       message: detail || envelope || firstField || fallback,
       ...(Object.keys(fieldErrors).length ? { fieldErrors } : {}),
     };
-  } catch {
+  } catch (cause) {
+    // The rider is told the honest, useful thing — the request never left —
+    // but a developer needs the throw itself. A multipart upload that fails
+    // inside `fetch` is indistinguishable from flight mode without it, and
+    // this branch swallowed one for a whole afternoon.
+    if (__DEV__) console.warn("[request] threw before a response:", cause);
     return { ok: false, status: 0, message: `No connection — ${fallback.toLowerCase()}` };
   }
 }

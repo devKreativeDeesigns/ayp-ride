@@ -33,6 +33,8 @@ import { useTheme } from "@/theme";
 import { useRiderAuth } from "@/context/RiderAuthContext";
 import { qk, useApiQuery } from "@/lib/useApi";
 import { acceptOffer, declineOffer, fetchLiveOffers } from "@/lib/riderOffersApi";
+import { useRingtoneSilenced } from "@/components/useOfferRingtone";
+import { markOfferAnswered } from "@/components/MissedOfferNotice";
 
 /**
  * Board 10's five decline reasons, with the board's own ink for each.
@@ -40,7 +42,7 @@ import { acceptOffer, declineOffer, fetchLiveOffers } from "@/lib/riderOffersApi
  * The backend takes `{ reason? }` as free text, so there is no served list to
  * render here and no enum to match — which makes these labels the one place in
  * the app where the wording is ours. They are therefore the board's verbatim,
- * not a rewrite: the admin reads these strings back when tuning the pool, and a
+ * not a rewrite: support reads these strings back when tuning the pool, and a
  * reason the rider did not actually pick is worse than no reason at all.
  */
 const DECLINE_REASONS = [
@@ -70,6 +72,36 @@ export default function OfferDetailScreen() {
   const offer = offers?.find((o) => o.id === id) ?? null;
 
   /**
+   * Hold the ring while this screen is open. The rider is looking at the offer
+   * and the countdown below is already telling them how long they have; home,
+   * still mounted underneath, cannot know that on its own and would otherwise
+   * go on ringing at somebody who answered.
+   */
+  useRingtoneSilenced(true);
+
+  /*
+    This screen owns how this offer ends.
+
+    Every way out of here already says what happened in full: `gone` draws a
+    whole card when the offer leaves the list, and accepting reports 409 and
+    410 in their own words. The tab layout's missed-request sheet must not
+    then say it a second time a poll later — two notices for one request is
+    how a rider concludes they lost two jobs.
+
+    Claimed on mount and **never released**, which is deliberate. Releasing it
+    on unmount would reopen the race it exists to close: accepting navigates
+    away, and an offer that leaves the list after its own deadline would be
+    announced as missed to a rider already riding towards that pickup. The
+    cost of the simpler rule is that a rider who opens an offer, backs out
+    without answering and lets it ring out gets no sheet — but they are the
+    one rider who has already seen the countdown, in full screen, with the
+    seconds on it.
+  */
+  useEffect(() => {
+    if (id) markOfferAnswered(id);
+  }, [id]);
+
+  /**
    * The clock, read in the interval rather than during render — `Date.now()` is
    * impure, and calling it while rendering makes the output depend on when
    * React happens to re-render.
@@ -88,7 +120,7 @@ export default function OfferDetailScreen() {
   /**
    * The offer's whole window, so the countdown bar is full when it arrives.
    * A hardcoded 30 would show a 45-second offer two-thirds empty on its first
-   * frame, and `offer_timeout_seconds` is an admin setting that moves.
+   * frame, and `offer_timeout_seconds` is a support setting that moves.
    */
   const window = (() => {
     if (offer?.expires_at && offer.offered_at) {
@@ -138,11 +170,27 @@ export default function OfferDetailScreen() {
   const decline = async () => {
     if (!offer) return;
     setBusy(true);
-    // The label, not the code: the admin reads this string, and the backend
+    // The label, not the code: support reads this string, and the backend
     // stores `reason` as free text rather than validating an enum.
     const label = DECLINE_REASONS.find((r) => r.value === reason)?.label;
-    await declineOffer(api, offer.id, label);
+    const result = await declineOffer(api, offer.id, label);
     setBusy(false);
+
+    /*
+      **Read the result.** This used to `await` the call, throw the answer
+      away and `router.back()` regardless — so a decline the backend refused
+      looked exactly like one it accepted: the sheet closed, the screen left,
+      and the offer went on ringing with the rider believing they had passed
+      on it. `declineOffer` returns a `Result` and never throws, which is the
+      whole reason ignoring it fails silently. `jobs.tsx` already does this
+      correctly; the two decline paths now agree.
+    */
+    if (result.ok === false) {
+      setActionError(result.message);
+      setDeclining(false);
+      return;
+    }
+
     router.back();
   };
 
@@ -257,9 +305,26 @@ export default function OfferDetailScreen() {
         */
         <Card>
           <CardTitle>Why are you declining?</CardTitle>
+          {/*
+            **Not the board's sentence, because the board's sentence is not
+            true.** Boards 10 and 11 both print "three in a row only pauses
+            offers for 10 minutes". No such rule exists anywhere in the
+            backend: `dispatch_service.decline_offer` sets `DECLINED` on that
+            one offer, keeps the reason and calls `advance_offer_chain` — its
+            own docstring is "Skip this rider for this delivery only". There
+            is no streak counter, no cooldown and nothing that reads one.
+
+            An invented penalty is worse than an invented statistic. A rider
+            who believes declining costs them ten minutes of silence takes
+            jobs they should not, which is the exact behaviour the reason
+            picker underneath exists to avoid rewarding. Same rule as board
+            07's "1,284 riders": keep the shape, carry a fact the app can
+            stand behind.
+          */}
           <Body>
-            Honest answers tune the pool. Declines never cut your pay — three in a row only
-            pauses offers for 10 minutes.
+            Honest answers tune the pool. Declining never cuts your pay and never pauses your
+            offers — it skips you for this delivery only. Your Score counts it among the offers
+            you were sent.
           </Body>
           <ReasonPicker
             options={DECLINE_REASONS.map((r) => ({
@@ -310,7 +375,7 @@ export default function OfferDetailScreen() {
             decision is made rather than buried in Help.
           */}
           <MetaLabel>
-            DECLINING IS FREE. THREE DECLINES IN A ROW PAUSES OFFERS FOR 10 MINUTES.
+            DECLINING COSTS YOU NO PAY. IT SKIPS YOU FOR THIS DELIVERY ONLY.
           </MetaLabel>
         </View>
       )}

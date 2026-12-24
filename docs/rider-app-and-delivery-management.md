@@ -262,6 +262,29 @@ vehicle class is a backend change alone.
 The rider sets this in `ayp-ride`; admin and pharmacy can see it; admin can
 override it.
 
+**(amended, built — `delivery/0018`) Not as written. `dispatch_scope` is
+derived from `Rider.pool` and is read-only to the rider**, because the pool
+decides which `platform_fee_percent_*` the delivery is charged at (§7.0a): a
+rider who could flip it could move themselves off the branch rate and the
+pharmacy would find out from its invoice.
+
+What is the rider's, and is built, is **two switches** —
+`Rider.accepts_pool_offers` and `Rider.accepts_branch_offers`, served and set at
+`GET/PATCH /v1/rider/me/sources/`. They decide which of the two sources the
+rider is taking work from right now, and `rank_candidates` and `claimable_for`
+honour them as hard filters on the chain and on the open board alike: a bag
+whose source is switched off is **not sent**, not sent and declined.
+
+Membership and availability are different questions with different owners. "I am
+on the Osu roster" is support's answer; "I want Osu's bags this afternoon" is the
+rider's. §6.1 below asked for the first; the switches give the rider the second,
+which is what the need behind it actually was.
+
+Turning **both off is refused** with a served sentence — a rider with no source
+is online, eligible, paid up and will never ring, which from the saddle is
+indistinguishable from a broken phone. Going offline is the control for
+stopping.
+
 ### 6.1 Widening the pool needs no pharmacy consent
 
 A pharmacy-owned rider may switch to `both` or `platform` **without the
@@ -594,6 +617,31 @@ A pharmacy may **block** a rider at its own branch (`blockRiderAtBranch`, alread
 built). A block is branch-scoped: it never removes a rider from the platform pool
 and is never visible to the rider as a platform suspension.
 
+### The four admin actions answer a *wrapped* rider
+
+`approve`, `reject`, `suspend` and the `DELETE` that lifts a suspension do not
+answer the rider detail bare. They answer the detail **beside the action's
+reference**, because the action is an auditable row in its own right:
+
+```
+POST   /v1/admin/delivery/riders/{id}/approve/   → { rider, action_reference }
+POST   /v1/admin/delivery/riders/{id}/reject/    → { rider, action_reference, body }
+POST   /v1/admin/delivery/riders/{id}/suspend/   → { rider, action_reference, body }
+DELETE /v1/admin/delivery/riders/{id}/suspend/   → { rider, action_reference }
+```
+
+Every **other** rider endpoint — the detail GET, the document POST and PATCH,
+the payout-account POST, the create POST — answers `presenters.rider_detail`
+on its own, with no wrapper.
+
+A client that cannot tell the two apart hands the wrapper to its panel, where
+`rider.approval` is `undefined`. The admin web did exactly that: pressing
+**Approve** threw during render on `rider.approval.documents_on_file`, React
+unmounted the page, and the approver saw "This screen could not be displayed"
+on a rider who had in fact just been approved — the approval had landed, only
+the screen had not. Unwrap `rider` when it is present, and normalize; never
+cast the envelope.
+
 ---
 
 ## 10. Offer routing
@@ -620,8 +668,14 @@ POST /v1/rider/offers/{id}/decline/         → body { reason_code? }
 PATCH /v1/rider/availability/               → body { is_online }
 ```
 
+```
+GET   /v1/rider/me/sources/                 → the two source switches
+PATCH /v1/rider/me/sources/                 → body { accepts_pool_offers?, accepts_branch_offers? }
+```
+
 `dispatch_scope` is **not** settable here. There is no model field; it is
-derived from the rider's pool and served read-only with a note (§11.2).
+derived from the rider's pool and served read-only with a note (§11.2). The two
+switches above are what the rider sets instead — see §6.
 
 ### 10.1 Branch-first, then an open board — (amended, specified, not built)
 
@@ -671,7 +725,7 @@ arrived" from "another rider won", and on the board that will stop being rare.
 |---|---|---|
 | 1 | Document upload, all three add-rider forms | **done** (rider app + hub; admin A13 uploads too) |
 | 2 | Vehicle field matrix (§5) | **done** — served per class, `required_fields` / `optional_fields` |
-| 3 | `dispatch_scope` on the rider record and detail panel | served **read-only**; no rider-settable field (see §11.2) |
+| 3 | `dispatch_scope` on the rider record and detail panel | served **read-only**; no rider-settable field (see §11.2). The rider sets availability, not membership, at `me/sources/` (§6) |
 | 4 | Rider payment states + "Mark rider paid" (`H2`/`H3`) | **done** |
 | 5 | Completed-deliveries confirmation board (§8.2 step 2) | **done** |
 | 6 | Platform fee + per-km rate card (§7) | **done** |
@@ -733,7 +787,7 @@ mismatches that had to be closed were:
 | `/v1/rider/shifts/` (did not exist) | now exists |
 | `earnings/<id>/confirm-received/` | `payouts/<job_id>/confirm-received/` |
 | `payouts/request/` with `{ amount_ghs }` | `{ note }` — there is no partial withdrawal |
-| `availability/` with `{ dispatch_scope }` | silently ignored; scope is not rider-settable |
+| `availability/` with `{ dispatch_scope }` | silently ignored; scope is not rider-settable. The rider's own switches are `me/sources/` (§6) |
 | fare `base_fare_ghs`/`per_minute_ghs`/`net_to_rider_ghs` | `lines[]` + `net_ghs`, frozen on the job at pricing time |
 | `/v1/rider/me/` read at the top level | the profile is `data.rider` |
 
@@ -754,8 +808,11 @@ app, because the app's shape was the better design:
 Two things in this document are **described but not built**, and the app now
 says so on the screen rather than offering a control with nothing behind it:
 
-1. **§6.1, a rider widening their own pool.** There is no `dispatch_scope`
-   field; it is derived from the rider's pool and served read-only with a note.
+1. **§6.1, a rider widening their own pool — in the form written.** There is
+   still no `dispatch_scope` field, and there should not be: the pool sets the
+   fee rate. The need behind §6.1 **is** built, as the two source switches of
+   §6 (`delivery/0018`, `me/sources/`), which is availability rather than
+   membership.
 2. **A masked relay number for the customer.** There is no relay service, so
    the customer's own line is sent with `is_relay_number: false`, and the
    customer is shown the rider's real number with `is_masked: false` (§11.3).
