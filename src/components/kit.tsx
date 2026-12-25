@@ -441,9 +441,17 @@ export function InlineAlert({
   icon?: React.ComponentProps<typeof Ionicons>["name"];
 }) {
   const t = useTheme();
+  // A warning alert is drawn in **red**, like `bad` — only its glyph differs.
+  //
+  // `signal.warn` is the right amber for a badge ("EXPRESS", "TO SEND", a bonus
+  // rung) and this app spends it on dozens of them, so inside an alert box it
+  // said nothing: a rider reading "you have no job sources" in the same amber as
+  // the EXPRESS pill two rows up reads a label, not a problem. The tone is kept
+  // as a separate name because the triangle still distinguishes "something needs
+  // attention" from "something failed" — the colour no longer does.
   const palette = {
     bad: { ink: t.bad, tint: t.badTint, glyph: "alert-circle" as const },
-    warn: { ink: t.warnDeep, tint: t.warnTint, glyph: "warning" as const },
+    warn: { ink: t.bad, tint: t.badTint, glyph: "warning" as const },
     info: { ink: t.brand.blueInk, tint: t.category.selected, glyph: "information-circle" as const },
   }[tone];
 

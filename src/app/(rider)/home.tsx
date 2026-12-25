@@ -410,10 +410,12 @@ export default function HomeScreen() {
         {/* The paperwork gate. A rider blocked here can see exactly why, in the
             backend's own words. */}
         {blockedOnDocuments ? (
-          <Card style={{ borderColor: t.warn, backgroundColor: t.warnTint, gap: 8 }}>
+          // Red: the account is blocked — nothing on this screen matters until
+          // it is sorted, so the card is not dressed as a notice.
+          <Card style={{ borderColor: t.bad, backgroundColor: t.badTint, gap: 8 }}>
             <Row style={{ justifyContent: "space-between" }}>
               <CardTitle>You cannot take jobs yet</CardTitle>
-              <Pill label="BLOCKED" tone="warn" />
+              <Pill label="BLOCKED" tone="bad" />
             </Row>
             <Body style={{ color: t.ink }}>{profile?.offer_eligibility.reason}</Body>
             <PrimaryButton label="Sort my documents" onPress={() => router.push("/documents")} />
@@ -424,10 +426,13 @@ export default function HomeScreen() {
             renders the server's own `label`; `days_left` is a number, not copy,
             so it stays as the pill where it is legible at a glance. */}
         {profile?.offer_eligibility.expiring_soon.length ? (
-          <Card style={{ borderColor: t.warn, gap: 8 }}>
+          // Red: a document about to lapse becomes a block, and the rider only
+          // has until then to act. The `days_left` pills below keep the amber
+          // scale — they grade how urgent each row is, they are not the alert.
+          <Card style={{ borderColor: t.bad, gap: 8 }}>
             <Row style={{ justifyContent: "space-between" }}>
               <CardTitle>Something is about to expire</CardTitle>
-              <Pill label="ACTION NEEDED" tone="warn" />
+              <Pill label="ACTION NEEDED" tone="bad" />
             </Row>
             {profile.offer_eligibility.expiring_soon.map((d) => (
               <Row key={d.kind} style={{ justifyContent: "space-between" }}>
@@ -1026,7 +1031,10 @@ function SheetStat({
 /** A served sentence, floating over the map. */
 function FloatingNote({ text, tone }: { text: string; tone: "info" | "warn" }) {
   const t = useTheme();
-  const ink = tone === "warn" ? t.warn : t.brand.blue;
+  // Red for a warning, like every other alert in the app: this note floats over
+  // the map to say the rider is online but nothing can reach them. Amber was the
+  // badge colour and it read as one.
+  const ink = tone === "warn" ? t.bad : t.brand.blue;
   return (
     <View
       style={{

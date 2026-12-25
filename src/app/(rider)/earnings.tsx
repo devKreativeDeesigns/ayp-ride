@@ -294,8 +294,10 @@ export default function EarningsScreen() {
             onPress={() => router.push("/payouts/request")}
             disabled={account?.is_payable === false}
           />
+          {/* Red: why the Cash out button above it is dead. Amber read as a
+              footnote to a disabled button — the one line that explains it. */}
           {account?.is_payable === false && account.blocked_reason ? (
-            <Body style={{ color: t.warn }}>{account.blocked_reason}</Body>
+            <Body style={{ color: t.bad }}>{account.blocked_reason}</Body>
           ) : null}
         </Card>
 
